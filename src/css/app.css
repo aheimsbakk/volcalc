@@ -192,6 +192,45 @@ body {
   margin-bottom: 0;
 }
 
+/* Footer */
+
+/* Links stay primary text colour with an underline, so colour never carries
+   the link alone (BLUEPRINT.md 10.7), and each link is a 44 px tall block to
+   clear the touch target floor (10.6). */
+
+.site-footer {
+  max-width: 900px;
+  margin: 24px auto 0;
+  color: var(--text-secondary);
+}
+
+.footer-line {
+  margin: 0;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0 0;
+}
+
+/* The label text sits outside the anchor so only the address itself is
+   clickable, while the anchor still clears the 44 px touch floor. */
+.footer-link-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text-primary);
+  text-underline-offset: 3px;
+}
+
 @media (min-width: 720px) {
   /* One padding value on every side of every box, so the inner edges of all
      three boxes read the same and no value touches a corner. */
@@ -255,5 +294,19 @@ body {
 
   .reference-panel {
     grid-area: reference;
+  }
+
+  /* Wide footer: author line and both links share one row (BLUEPRINT.md 12). */
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 32px;
+  }
+
+  .footer-links {
+    flex-direction: row;
+    gap: 32px;
+    margin-top: 0;
   }
 }

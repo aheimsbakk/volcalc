@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.4.0] - 2026-11-28
+
+- **why:** Credit the author on the page and point readers to the homepage and the source
+- **model:** kompis/qwen3.8-flash-next-iq3_s
+- **tags:** footer, links, accessibility, author-credit
+
+### Added
+
+- Footer in `src/index.html`: "Created by: Arnulf Heimsbakk", a link to https://sanntid.org, and a link to https://github.com/aheimsbakk/volcalc; only the addresses are links
+- `tests/e2e/footer.test.js`: blueprint criterion 12 — author line, both hrefs, and 44 px link targets at 320 px width
+- `BLUEPRINT.md` scope item 7, layout rule 12.9, and acceptance criterion 12; `CODEBASE.md` maps the footer credit and the new test
+
+### Changed
+
+- Tab order now ends with the footer links (`BLUEPRINT.md` 10.3)
+
 ## [0.3.0] - 2026-11-28
 
 - **why:** Publish the page on GitHub Pages so operators need no self-hosting
