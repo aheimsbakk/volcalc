@@ -1,3 +1,6 @@
 
 # Temporary folder
 tmp/
+
+# Local packages. The project installs none; this guards against accidents.
+node_modules/
