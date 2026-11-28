@@ -33,6 +33,8 @@ In scope:
 4. Mode-dependent formula reference.
 5. Field-level validation with plain-language messages.
 6. Full keyboard operation and screen-reader announcements.
+7. A footer credit: the author name, a link to the author's homepage, and a
+   link to the source repository.
 
 Out of scope:
 
@@ -135,7 +137,7 @@ Invariants:
 
 | Component          | Responsibility                                                                   | Layer          |
 | ------------------ | -------------------------------------------------------------------------------- | -------------- |
-| Application shell  | Page layout, header, panel order, design tokens                                  | Presentation   |
+| Application shell  | Page layout, header, footer, panel order, design tokens                          | Presentation   |
 | Mode selector      | Two-state single choice with radio semantics                                     | Presentation   |
 | Parameter controls | Six labelled inputs with unit text and error slots                               | Presentation   |
 | Result display     | Primary readout and feed rate, live region                                       | Presentation   |
@@ -230,7 +232,8 @@ analytics, no network requests. Defaults are the only initial state.
 2. Mode selector behaves as a radio group: tab reaches it once, arrow keys
    change the selection, the selected state is announced.
 3. Tab order: mode selector, nozzle diameter, extrusion width, layer height,
-   active flow-related field, filament diameter, then readouts.
+   active flow-related field, filament diameter, readouts, then the footer
+   links.
 4. Every control and interactive element shows a visible focus indicator with a
    contrast ratio of at least 3:1 against its neighbour. Focus is never removed.
 5. The primary readout is announced in a polite live region, throttled to one
@@ -325,6 +328,9 @@ Rules:
    together as one group, centred in the height below it and separated by a
    short rule that stops before the corner watermark. The solved value grows to
    at least 48 px.
+9. The footer sits below the whole layout at every width: the author line
+   first, then the two links — stacked below 720 px, one row from there. Each
+   link is a block at least 44 px tall, so it clears the touch target floor.
 
 ## 13. Acceptance criteria
 
@@ -345,3 +351,4 @@ computation at page load syncs the target flow to the computed 4.40 mm³/s.
 | 9   | 320 px width                               | No horizontal scrolling, sticky strip visible, all targets at least 44 px                                            |
 | 10  | Flow mode, print speed 77, switch to speed | Target flow reads 6.78, primary stays 77.0 mm/s, feed rate 2.82 mm/s                                                 |
 | 11  | Viewport 1024 px wide                      | Reference block sits under results in the right column; both right-hand boxes together match the controls box height |
+| 12  | Read the bottom of the page                | Author name shown; links point to https://sanntid.org and https://github.com/aheimsbakk/volcalc                      |

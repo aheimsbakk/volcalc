@@ -74,7 +74,8 @@ and pass on this machine.
         ├── speed-mode.test.js       Blueprint criteria 3, 4, 7
         ├── validation.test.js       Blueprint criteria 5, 6
         ├── keyboard.test.js         Blueprint criterion 8
-        └── responsive.test.js       Blueprint criterion 9, four viewports
+        ├── responsive.test.js       Blueprint criterion 9, four viewports
+        └── footer.test.js           Blueprint criterion 12, footer links
 ```
 
 ## 3. Component to file mapping
@@ -86,6 +87,7 @@ and pass on this machine.
 | Parameter controls         | `src/index.html` markup, `src/css/controls.css`, `src/js/fields.js` | Catalogue drives labels, units, steps, error slots               |
 | Result display             | `src/index.html` markup, `src/css/app.css`, `src/js/view.js`        | Heading, live region, primary value, foot rule                   |
 | Formula reference          | `src/index.html` markup, `src/js/fields.js`                         | Two fixed text blocks, one per mode                              |
+| Footer credit              | `src/index.html` markup, `src/css/app.css`                          | Author line and two external links, no logic                     |
 | Decorative layer           | `src/css/decor.css`, inline SVG in `src/index.html`                 | Watermarks, inner depth, ticks, motion; carries no meaning       |
 | Binder                     | `src/js/view.js`                                                    | Only file that reads controls and writes the document            |
 | State store                | `src/js/state.js`                                                   | Sole owner of the state record; flow-pair sync per blueprint 4.2 |
