@@ -2,5 +2,8 @@
 # Temporary folder
 tmp/
 
+# Session task list; a workflow file, not project content
+todo.txt
+
 # Local packages. The project installs none; this guards against accidents.
 node_modules/

@@ -3,120 +3,121 @@
 Maps `BLUEPRINT.md` components to files in this repository. Paths are relative
 to the repository root.
 
-Status: specification only. The files marked `planned` are created in the
-implementation step, which has not started.
+Status: implemented. The `src/` tree, unit tests, and end-to-end tests exist
+and pass on this machine.
 
 ## 1. Target stack
 
-| Item | Choice |
-|---|---|
-| Markup | HTML5, single document |
-| Styling | CSS3, custom properties, no preprocessor |
-| Logic | ECMAScript 2022 modules, browser native |
-| Build step | None. No bundler, no transpiler |
-| Runtime dependencies | None, zero third-party files shipped |
-| Package manager | Not used at runtime. `package.json` exists only to declare module type and scripts, with no dependencies |
-| Local server | `python3 -m http.server` (operator command, stdlib) |
-| Unit test runner | `node --test` (Node 26 built-in) |
-| End-to-end runner | `node --test` driving the environment-installed Playwright library |
-| Lint and format | `biome check` (environment-installed) |
-| Browser | Evergreen Chromium, Firefox, Safari. No pinned versions |
+| Item                 | Choice                                                                                                   |
+| -------------------- | -------------------------------------------------------------------------------------------------------- |
+| Markup               | HTML5, single document                                                                                   |
+| Styling              | CSS3, custom properties, no preprocessor                                                                 |
+| Logic                | ECMAScript 2022 modules, browser native                                                                  |
+| Build step           | None. No bundler, no transpiler                                                                          |
+| Runtime dependencies | None, zero third-party files shipped                                                                     |
+| Package manager      | Not used at runtime. `package.json` exists only to declare module type and scripts, with no dependencies |
+| Local server         | `python3 -m http.server` (operator command, stdlib)                                                      |
+| Unit test runner     | `node --test` (Node 26 built-in; positional arguments must be glob patterns, not directories)            |
+| End-to-end runner    | `node --test` driving the environment-installed Playwright library                                       |
+| Lint and format      | `biome check` (environment-installed, Biome 2.x schema)                                                  |
+| Browser              | Evergreen Chromium, Firefox, Safari. No pinned versions                                                  |
 
 ## 2. Directory tree
 
 ```
 /work
-├── README.md                        User documentation: what the page does    (planned)
+├── README.md                        User documentation: what the page does
 ├── CONTRIBUTING.md                  Developer setup, commands, script usage
 ├── BLUEPRINT.md                     Architecture specification
 ├── CODEBASE.md                      This mapping
 ├── CHANGELOG.md                     Release notes, newest version first
 ├── AGENTS.md                        Repository working rules
 ├── VERSION                          Release version, one X.Y.Z string
-├── package.json                     Module type and script shortcuts, no deps (planned)
-├── biome.json                       Lint and format rules for src, tests, scripts (planned)
+├── package.json                     Module type and script shortcuts, no deps
+├── biome.json                       Lint and format rules for src, tests, scripts
+├── todo.txt                         Active task list (todo.txt format)
 ├── .gitignore                       Excludes tmp/, node_modules/, test output
 ├── scripts/
 │   ├── bump-version.sh              Raises VERSION by patch, minor, or major
 │   ├── validate-changelog.sh        Checks CHANGELOG.md against VERSION
-│   └── verify_codebase_sync.sh      Checks every path listed here exists   (planned)
+│   └── verify_codebase_sync.sh      Checks every path listed here exists
 ├── docs/
 │   └── memory/
 │       ├── INDEX.md                 Lookup table for archived notes
 │       └── archive/                 One file per decision, preference, warning
 ├── src/
-│   ├── index.html                   Document entry, page shell, panel order   (planned)
+│   ├── index.html                   Document entry, page shell, panel order
 │   ├── css/
-│   │   └── app.css                  Design tokens, responsive layout, states  (planned)
+│   │   └── app.css                  Design tokens, responsive layout, states
 │   └── js/
-│       ├── main.js                  Composition root: store + view wiring     (planned)
-│       ├── fields.js                Field catalogue, blueprint 7.1            (planned)
-│       ├── calc.js                  Calculation engine, blueprint 4.2         (planned)
-│       ├── state.js                 State store, validation, notifications    (planned)
-│       └── view.js                  DOM render and event binding (binder)     (planned)
+│       ├── main.js                  Composition root: store + view wiring
+│       ├── fields.js                Field catalogue, blueprint 7.1
+│       ├── calc.js                  Calculation engine, blueprint 4.2
+│       ├── state.js                 State store, validation, notifications
+│       └── view.js                  DOM render and event binding (binder)
 └── tests/
     ├── helpers/
-    │   ├── toolchain.mjs            Locates Playwright and Chromium binaries  (planned)
-    │   ├── server.mjs               Starts and stops the static test server   (planned)
-    │   └── app-page.mjs             Shared page actions and read helpers      (planned)
+    │   ├── toolchain.mjs            Locates Playwright and Chromium binaries
+    │   ├── server.mjs               Starts and stops the static test server
+    │   └── app-page.mjs             Shared page actions and read helpers
     ├── unit/
-    │   ├── calc.test.js             Relations, rounding, parse rules          (planned)
-    │   ├── fields.test.js           Catalogue defaults, steps, visibility     (planned)
-    │   └── state.test.js            Transitions, invariants, error mapping    (planned)
+    │   ├── calc.test.js             Relations, rounding, parse rules
+    │   ├── fields.test.js           Catalogue defaults, steps, visibility
+    │   └── state.test.js            Transitions, invariants, error mapping
     └── e2e/
-        ├── flow-mode.test.js        Blueprint criteria 1, 2, 4, 7             (planned)
-        ├── speed-mode.test.js       Blueprint criteria 3, 4, 7                (planned)
-        ├── validation.test.js       Blueprint criteria 5, 6                   (planned)
-        ├── keyboard.test.js         Blueprint criterion 8                     (planned)
-        └── responsive.test.js       Blueprint criterion 9, four viewports     (planned)
+        ├── flow-mode.test.js        Blueprint criteria 1, 2, 4, 7, 10
+        ├── speed-mode.test.js       Blueprint criteria 3, 4, 7
+        ├── validation.test.js       Blueprint criteria 5, 6
+        ├── keyboard.test.js         Blueprint criterion 8
+        └── responsive.test.js       Blueprint criterion 9, four viewports
 ```
 
 ## 3. Component to file mapping
 
-| Blueprint component | Physical file | Notes |
-|---|---|---|
-| Application shell | `src/index.html`, `src/css/app.css` | Layout and tokens only, no logic |
-| Mode selector | `src/index.html` markup, `src/js/view.js` | Radio group semantics live in markup, state change in binder |
-| Parameter controls | `src/index.html` markup, `src/js/fields.js` | Catalogue drives labels, units, steps, error slots |
-| Result display | `src/index.html` markup, `src/js/view.js` | Live region for the primary value |
-| Formula reference | `src/index.html` markup, `src/js/fields.js` | Two fixed text blocks, one per mode |
-| Binder | `src/js/view.js` | Only file that reads controls and writes the document |
-| State store | `src/js/state.js` | Sole owner of the state record |
-| Calculation engine | `src/js/calc.js` | Pure, no `document`, no `window` |
-| Field definition catalogue | `src/js/fields.js` | One entry per parameter, blueprint 7.1 |
-| Entry point, page load | `src/js/main.js` | Loads defaults, renders once |
+| Blueprint component        | Physical file                               | Notes                                                            |
+| -------------------------- | ------------------------------------------- | ---------------------------------------------------------------- |
+| Application shell          | `src/index.html`, `src/css/app.css`         | Layout and tokens only, no logic                                 |
+| Mode selector              | `src/index.html` markup, `src/js/view.js`   | Radio group semantics live in markup, state change in binder     |
+| Parameter controls         | `src/index.html` markup, `src/js/fields.js` | Catalogue drives labels, units, steps, error slots               |
+| Result display             | `src/index.html` markup, `src/js/view.js`   | Live region for the primary value                                |
+| Formula reference          | `src/index.html` markup, `src/js/fields.js` | Two fixed text blocks, one per mode                              |
+| Binder                     | `src/js/view.js`                            | Only file that reads controls and writes the document            |
+| State store                | `src/js/state.js`                           | Sole owner of the state record; flow-pair sync per blueprint 4.2 |
+| Calculation engine         | `src/js/calc.js`                            | Pure, no `document`, no `window`                                 |
+| Field definition catalogue | `src/js/fields.js`                          | One entry per parameter, blueprint 7.1                           |
+| Entry point, page load     | `src/js/main.js`                            | Loads defaults, renders once                                     |
 
 ## 4. Entry points
 
-| Purpose | Exact path or command |
-|---|---|
-| Browser entry | `src/index.html` |
-| Script entry | `src/js/main.js`, loaded as a module from `index.html` |
-| Styles entry | `src/css/app.css`, linked from `index.html` |
-| Manual run | `python3 -m http.server -d src 8000`, open `http://localhost:8000/` |
-| Unit tests | `node --test tests/unit/` |
-| End-to-end tests | `node --test tests/e2e/` |
-| All tests | `node --test --test-reporter=spec tests/unit tests/e2e` |
-| Lint and format check | `biome check src tests scripts` |
-| Format write | `biome check --write src tests scripts` |
-| Documentation sync check | `scripts/verify_codebase_sync.sh` |
-| Version bump | `scripts/bump-version.sh [patch|minor|major]` |
-| Changelog check | `scripts/validate-changelog.sh` |
+| Purpose                  | Exact path or command                                                           |
+| ------------------------ | ------------------------------------------------------------------------------- |
+| Browser entry            | `src/index.html`                                                                |
+| Script entry             | `src/js/main.js`, loaded as a module from `index.html`                          |
+| Styles entry             | `src/css/app.css`, linked from `index.html`                                     |
+| Manual run               | `python3 -m http.server -d src 8000`, open `http://localhost:8000/`             |
+| Unit tests               | `node --test "tests/unit/*.test.js"`                                            |
+| End-to-end tests         | `node --test "tests/e2e/*.test.js"`                                             |
+| All tests                | `node --test --test-reporter=spec "tests/unit/*.test.js" "tests/e2e/*.test.js"` |
+| Lint and format check    | `biome check src tests scripts`                                                 |
+| Format write             | `biome check --write src tests scripts`                                         |
+| Documentation sync check | `scripts/verify_codebase_sync.sh`                                               |
+| Version bump             | `scripts/bump-version.sh [patch                                                 | minor | major]` |
+| Changelog check          | `scripts/validate-changelog.sh`                                                 |
 
 ## 5. Naming conventions
 
-| Thing | Convention | Example |
-|---|---|---|
-| Files and directories | kebab-case | `app-page.mjs`, `flow-mode.test.js` |
-| Variables and functions | camelCase | `solveVolumetricFlow` |
-| Classes | PascalCase | `StateStore` |
-| Constants | UPPER_SNAKE_CASE | `NOZZLE_CHOICES` |
-| Field identifiers | kebab-case, shared by markup, CSS, state, tests | `extrusion-width` |
-| HTML ids | `<field identifier>-input`, `<field identifier>-error` | `layer-height-input` |
-| CSS custom properties | `--<role>-<name>` | `--surface-panel` |
-| CSS classes | kebab-case, one per component or state | `result-value`, `field--invalid` |
-| Test files | `<subject>.test.js` | `calc.test.js` |
-| Commit subjects | Conventional Commits, 50 characters | `feat(calc): add feed rate relation` |
+| Thing                   | Convention                                             | Example                              |
+| ----------------------- | ------------------------------------------------------ | ------------------------------------ |
+| Files and directories   | kebab-case                                             | `app-page.mjs`, `flow-mode.test.js`  |
+| Variables and functions | camelCase                                              | `solveVolumetricFlow`                |
+| Classes                 | PascalCase                                             | `StateStore`                         |
+| Constants               | UPPER_SNAKE_CASE                                       | `NOZZLE_CHOICES`                     |
+| Field identifiers       | kebab-case, shared by markup, CSS, state, tests        | `extrusion-width`                    |
+| HTML ids                | `<field identifier>-input`, `<field identifier>-error` | `layer-height-input`                 |
+| CSS custom properties   | `--<role>-<name>`                                      | `--surface-panel`                    |
+| CSS classes             | kebab-case, one per component or state                 | `result-value`, `field--invalid`     |
+| Test files              | `<subject>.test.js`                                    | `calc.test.js`                       |
+| Commit subjects         | Conventional Commits, 50 characters                    | `feat(calc): add feed rate relation` |
 
 ## 6. Implementation rationale
 
@@ -129,6 +130,7 @@ implementation step, which has not started.
 2. **Node-testable core.** `calc.js`, `fields.js`, and `state.js` must not
    reference `document`, `window`, or timers. That constraint is what allows
    Node to import them with no browser, no jsdom, and no dependency install.
+   Error message wording lives in `view.js`, so the store stays wording-free.
 3. **One DOM door.** `view.js` is the only module that queries or mutates the
    document, and `main.js` is the only module that connects store to view.
    Blueprint layer rules become an import check rather than a review opinion.
@@ -138,8 +140,9 @@ implementation step, which has not started.
 5. **Playwright without an install.** No package may be added to this
    repository. `tests/helpers/toolchain.mjs` resolves the library entry in this
    order: `PLAYWRIGHT_ENTRY`, then a normal `playwright` import, then
-   `playwright/index.mjs` under `$HOME/node_modules`, `/usr/local/lib/node_modules`,
-   and `npm root -g`. A clear failure message names the variable to set.
+   `playwright/index.mjs` under `$HOME/node_modules`,
+   `/usr/local/lib/node_modules`, and `npm root -g`. A clear failure message
+   names the variable to set.
 6. **Chromium path must be explicit.** The installed Playwright build asks for
    browser revision 1255 while this machine caches revision 1247. Launches fail
    unless an executable path is passed. `tests/helpers/toolchain.mjs` therefore
@@ -148,23 +151,37 @@ implementation step, which has not started.
    `${PLAYWRIGHT_BROWSERS_PATH:-$HOME/.cache/ms-playwright}`. Verified working
    on this machine.
 7. **Test server mirrors the manual one.** `tests/helpers/server.mjs` spawns
-   `python3 -m http.server --bind 127.0.0.1`, waits until the port answers, and
+   `python3 -u -m http.server --bind 127.0.0.1` on port `0` (OS-assigned, read
+   from the unbuffered startup line; the `-u` flag is required because Python
+   block-buffers stdout on pipes), waits until the port answers, and
    terminates the process in teardown. Modules need a JavaScript content type,
    which a `file://` open cannot provide, so tests always run over HTTP.
 8. **No asset pipeline.** No icon files, no web fonts, no content scripts, no
-   service worker, no manifest. Icons are inline and decorative, which keeps the
-   page offline by construction and removes registry upkeep.
+   service worker, no manifest. Icons are inline and decorative, which keeps
+   the page offline by construction and removes registry upkeep.
+9. **Hidden attribute over display rules.** An author `display: flex` or
+   `display: grid` rule overrides the UA `[hidden] { display: none }` default
+   and leaves hidden fields or stale error slots visible. The two display
+   rules in `app.css` that could collide (`.field`, `.field-error`) are
+   therefore scoped to `:not([hidden])` instead of using `!important`.
+   Inactive flow-related fields hide their whole wrapper, so no disabled
+   boxes or companion text appear. Caught by the test suites.
+10. **Seamless flips store raw values.** The flow-pair sync (blueprint 4.2)
+    stores the full-precision primary value in the sibling field and never
+    the rounded display value; `view.js` formats the two synced inputs with
+    `roundHalfUp` at their display precision. Round-tripping a mode flip is
+    therefore exact in the store and clean on screen.
 
 ## 7. Environment variables for tests
 
 All optional. Defaults suit this machine.
 
-| Variable | Default | Meaning |
-|---|---|---|
-| `APP_PORT` | `8123` | Port for the test static server |
-| `PLAYWRIGHT_ENTRY` | auto-detected | Absolute path to the Playwright module entry |
-| `CHROME_EXECUTABLE` | newest cached Chromium | Browser binary to launch |
-| `BROWSERS_CACHE_DIR` | `$HOME/.cache/ms-playwright` | Browser cache root |
+| Variable             | Default                      | Meaning                                                                               |
+| -------------------- | ---------------------------- | ------------------------------------------------------------------------------------- |
+| `APP_PORT`           | `0` (OS-assigned)            | Port for the test static server; fixed values collide when test files run in parallel |
+| `PLAYWRIGHT_ENTRY`   | auto-detected                | Absolute path to the Playwright module entry                                          |
+| `CHROME_EXECUTABLE`  | newest cached Chromium       | Browser binary to launch                                                              |
+| `BROWSERS_CACHE_DIR` | `$HOME/.cache/ms-playwright` | Browser cache root                                                                    |
 
 ## 8. Registry obligations
 

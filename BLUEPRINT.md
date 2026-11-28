@@ -13,14 +13,14 @@ Deterministic. Offline after page load. No accounts, no server logic.
 
 ## 2. Users and platform
 
-| Item | Decision |
-|---|---|
-| Primary user | Operator tuning slicer speed and flow values |
-| Devices | Phone browsers and desktop browsers |
-| Delivery | Static documents served over HTTP |
-| Runtime network calls | None |
-| Viewport widths | 320 px and wider; two-column layout from 720 px |
-| Vision requirement | Light theme only, high contrast, large numerals |
+| Item                  | Decision                                        |
+| --------------------- | ----------------------------------------------- |
+| Primary user          | Operator tuning slicer speed and flow values    |
+| Devices               | Phone browsers and desktop browsers             |
+| Delivery              | Static documents served over HTTP               |
+| Runtime network calls | None                                            |
+| Viewport widths       | 320 px and wider; two-column layout from 720 px |
+| Vision requirement    | Light theme only, high contrast, large numerals |
 
 ## 3. Scope
 
@@ -46,14 +46,14 @@ Out of scope:
 
 ### 4.1 Parameters
 
-| Parameter | Unit | Default | Rule | Source |
-|---|---|---|---|---|
-| Nozzle diameter | mm | 0.40 | One of 0.20, 0.25, 0.30, 0.40, 0.50, 0.60, 0.80 | User choice |
-| Extrusion width | mm | 1.10 × nozzle diameter, rounded to 2 decimals | Must be greater than 0 | User entry, replaced on nozzle change |
-| Layer height | mm | 0.20 | Must be greater than 0 | User entry |
-| Print speed | mm/s | 50 | Must be greater than 0 | User entry in flow mode, result in speed mode |
-| Target volumetric flow | mm³/s | 10.00 | Must be greater than 0 | Result in flow mode, user entry in speed mode |
-| Filament diameter | mm | 1.75 | Must be greater than 0 | User entry |
+| Parameter              | Unit  | Default                                       | Rule                                            | Source                                                     |
+| ---------------------- | ----- | --------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------- |
+| Nozzle diameter        | mm    | 0.40                                          | One of 0.20, 0.25, 0.30, 0.40, 0.50, 0.60, 0.80 | User choice                                                |
+| Extrusion width        | mm    | 1.10 × nozzle diameter, rounded to 2 decimals | Must be greater than 0                          | User entry, replaced on nozzle change                      |
+| Layer height           | mm    | 0.20                                          | Must be greater than 0                          | User entry                                                 |
+| Print speed            | mm/s  | 50                                            | Must be greater than 0                          | User entry in flow mode, solved value stored in speed mode |
+| Target volumetric flow | mm³/s | 10.00                                         | Must be greater than 0                          | Solved value stored in flow mode, user entry in speed mode |
+| Filament diameter      | mm    | 1.75                                          | Must be greater than 0                          | User entry                                                 |
 
 Rounding half up applies to displayed values and to the derived extrusion
 width. Display precision: volumetric flow 2 decimals, print speed 1 decimal,
@@ -62,16 +62,23 @@ feeds back into a calculation.
 
 ### 4.2 Relations
 
-| Name | Relation |
-|---|---|
-| Volumetric flow | flow = layer height × extrusion width × print speed |
-| Print speed | speed = flow ÷ (layer height × extrusion width) |
-| Filament cross-section area | area = π × (filament diameter ÷ 2)² |
-| Filament feed rate | feed rate = flow ÷ area |
+| Name                        | Relation                                            |
+| --------------------------- | --------------------------------------------------- |
+| Volumetric flow             | flow = layer height × extrusion width × print speed |
+| Print speed                 | speed = flow ÷ (layer height × extrusion width)     |
+| Filament cross-section area | area = π × (filament diameter ÷ 2)²                 |
+| Filament feed rate          | feed rate = flow ÷ area                             |
 
 The mode selects which relation produces the primary readout. The feed rate
 always uses the active flow value: the computed flow in flow mode, the entered
 target flow in speed mode.
+
+Flow-pair sync keeps mode flips seamless. After every recomputation without
+validation errors, the store writes the primary value into the editable field
+of the other mode: the solved flow becomes the stored target flow, the solved
+speed becomes the stored print speed. The stored value keeps full precision;
+only the two inputs and the readouts round for display, so flipping modes
+back and forth never drifts numbers.
 
 ## 5. State model
 
@@ -83,29 +90,36 @@ through it.
 
 ### 5.2 Modes
 
-| Mode | Primary readout | Unit | Editable flow-related field |
-|---|---|---|---|
-| Flow | Volumetric flow | mm³/s | Print speed |
-| Speed | Print speed | mm/s | Target volumetric flow |
+| Mode  | Primary readout | Unit  | Editable flow-related field |
+| ----- | --------------- | ----- | --------------------------- |
+| Flow  | Volumetric flow | mm³/s | Print speed                 |
+| Speed | Print speed     | mm/s  | Target volumetric flow      |
 
-Both modes show the other flow-related field's stored value as read-only text,
-so switching modes never discards numbers.
+Both modes keep all six values in the state record. The flow-related field
+that a mode does not use is hidden, not disabled: the active mode shows one
+editable field for that pair, so switching modes never discards numbers and
+shows no dead controls. Because of the flow-pair sync (section 4.2), the two
+fields always agree with each other, and flipping modes is seamless.
 
 ### 5.3 Transitions
 
-| Event | Effect |
-|---|---|
-| Open page | Load defaults, derive extrusion width, compute, render |
-| Change nozzle diameter | Store chosen value, derive extrusion width from it, recompute |
-| Edit a field | Parse and validate that field only, store it, recompute |
-| Switch mode | Store the new mode, swap primary readout and reference text, recompute |
-| Invalid edit | Keep the previous valid value, mark the field, show its message, recompute from valid values |
+| Event                  | Effect                                                                                                                  |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Open page              | Load defaults, derive extrusion width, compute, sync the flow pair, render                                              |
+| Change nozzle diameter | Store chosen value, derive extrusion width from it, recompute, sync the flow pair                                       |
+| Edit a field           | Parse and validate that field only, store it, recompute, sync the flow pair                                             |
+| Switch mode            | Store the new mode, swap primary readout, reference text, and visible flow-related field, recompute, sync the flow pair |
+| Invalid edit           | Keep the previous valid value, mark the field, show its message, recompute from valid values, no sync                   |
+
+Every transition except an invalid edit ends with the flow-pair sync of
+section 4.2.
 
 Invariants:
 
 1. Exactly one mode is active.
-2. Editing a field changes only that field. No readout is ever written back
-   into another field.
+2. Editing a field changes that field and, through the flow-pair sync of
+   section 4.2, the stored value of its flow-pair sibling. Nothing else is
+   ever written back from a readout.
 3. Extrusion width is the only derived input, and only a nozzle change
    overwrites it. A manual width survives mode switches and recomputation.
 4. A recomputation cannot fail: it consumes only validated values.
@@ -119,16 +133,16 @@ Invariants:
 
 ## 6. Component hierarchy
 
-| Component | Responsibility | Layer |
-|---|---|---|
-| Application shell | Page layout, header, panel order, design tokens | Presentation |
-| Mode selector | Two-state single choice with radio semantics | Presentation |
-| Parameter controls | Six labelled inputs with unit text and error slots | Presentation |
-| Result display | Primary readout and feed rate, live region | Presentation |
-| Formula reference | Mode-dependent plain-text formulas | Presentation |
-| Binder | Translate control events into store events, store snapshots into control updates | Input/output |
-| State store | Own the state record, validate, notify | Business logic |
-| Calculation engine | Relations in section 4.2 and rounding rules | Business logic |
+| Component          | Responsibility                                                                   | Layer          |
+| ------------------ | -------------------------------------------------------------------------------- | -------------- |
+| Application shell  | Page layout, header, panel order, design tokens                                  | Presentation   |
+| Mode selector      | Two-state single choice with radio semantics                                     | Presentation   |
+| Parameter controls | Six labelled inputs with unit text and error slots                               | Presentation   |
+| Result display     | Primary readout and feed rate, live region                                       | Presentation   |
+| Formula reference  | Mode-dependent plain-text formulas                                               | Presentation   |
+| Binder             | Translate control events into store events, store snapshots into control updates | Input/output   |
+| State store        | Own the state record, validate, notify                                           | Business logic |
+| Calculation engine | Relations in section 4.2 and rounding rules                                      | Business logic |
 
 Dependency rules:
 
@@ -141,46 +155,45 @@ Dependency rules:
 
 ### 7.1 Field definition (fixed catalogue, one entry per parameter)
 
-| Slot | Meaning |
-|---|---|
-| identifier | Stable key used by events, errors, and readouts |
-| label text | Visible label, always present |
-| unit text | Unit shown next to the label |
-| input kind | Choice or decimal |
-| default | Default value in canonical unit |
-| minimum | Smallest accepted value, exclusive for positivity checks |
-| step | Increment used by keyboard and spin controls |
-| visibility rule | Always visible, or visible in one mode |
-| mode roles | Input or read-only for each mode |
+| Slot       | Meaning                                                                                                         |
+| ---------- | --------------------------------------------------------------------------------------------------------------- |
+| identifier | Stable key used by events, errors, and readouts                                                                 |
+| label text | Visible label, always present                                                                                   |
+| unit text  | Unit shown next to the label                                                                                    |
+| input kind | Choice or decimal                                                                                               |
+| default    | Default value in canonical unit                                                                                 |
+| minimum    | Smallest accepted value, exclusive for positivity checks                                                        |
+| step       | Increment used by keyboard and spin controls                                                                    |
+| mode roles | Input or hidden per mode. A hidden field leaves the view and the tab order; its value stays in the state record |
 
 ### 7.2 Calculation request
 
-| Slot | Type | Rule |
-|---|---|---|
-| mode | Enumeration: flow or speed | Required |
-| nozzle diameter | Decimal, from the choice set | Required |
-| extrusion width | Decimal greater than 0 | Required |
-| layer height | Decimal greater than 0 | Required |
-| print speed | Decimal greater than 0 | Required |
-| target volumetric flow | Decimal greater than 0 | Required |
-| filament diameter | Decimal greater than 0 | Required |
+| Slot                   | Type                         | Rule     |
+| ---------------------- | ---------------------------- | -------- |
+| mode                   | Enumeration: flow or speed   | Required |
+| nozzle diameter        | Decimal, from the choice set | Required |
+| extrusion width        | Decimal greater than 0       | Required |
+| layer height           | Decimal greater than 0       | Required |
+| print speed            | Decimal greater than 0       | Required |
+| target volumetric flow | Decimal greater than 0       | Required |
+| filament diameter      | Decimal greater than 0       | Required |
 
 ### 7.3 Calculation result
 
-| Slot | Type | Rule |
-|---|---|---|
-| primary value | Decimal or absent | Absent when required inputs are invalid |
-| primary unit | Text | mm³/s in flow mode, mm/s in speed mode |
-| feed rate | Decimal or absent | Absent when flow or area is unavailable |
-| errors | List of field errors, may be empty | One entry per invalid field |
+| Slot          | Type                               | Rule                                    |
+| ------------- | ---------------------------------- | --------------------------------------- |
+| primary value | Decimal or absent                  | Absent when required inputs are invalid |
+| primary unit  | Text                               | mm³/s in flow mode, mm/s in speed mode  |
+| feed rate     | Decimal or absent                  | Absent when flow or area is unavailable |
+| errors        | List of field errors, may be empty | One entry per invalid field             |
 
 ### 7.4 Field error
 
-| Slot | Type | Rule |
-|---|---|---|
-| field identifier | Text | Must match a field definition |
-| code | Enumeration: empty, not a number, not positive | One code per error |
-| message | Text | Names the field, states the fix |
+| Slot             | Type                                           | Rule                            |
+| ---------------- | ---------------------------------------------- | ------------------------------- |
+| field identifier | Text                                           | Must match a field definition   |
+| code             | Enumeration: empty, not a number, not positive | One code per error              |
+| message          | Text                                           | Names the field, states the fix |
 
 ### 7.5 Entry points
 
@@ -235,16 +248,16 @@ analytics, no network requests. Defaults are the only initial state.
 Light theme only. Warm neutral tokens on a white page. Token values are the
 single source of truth and are grouped in one place.
 
-| Token role | Value | Use |
-|---|---|---|
-| Page background | #FFFFFF | Whole page |
-| Panel surface | #FCF8F3 | Cards, inputs, reference block |
-| Border | #E9E1D6 | Card and field outlines |
-| Primary text | #111111 | Labels, result values |
-| Secondary text | #57504A | Units, hints, reference text (7.9:1 on white) |
-| Accent | #A9431A | Selected mode, primary value emphasis, large text only |
-| Error text | #A01B11 | Error messages (7.9:1 on white) |
-| Focus ring | #111111 | 2 px outline with 2 px offset |
+| Token role      | Value   | Use                                                    |
+| --------------- | ------- | ------------------------------------------------------ |
+| Page background | #FFFFFF | Whole page                                             |
+| Panel surface   | #FCF8F3 | Cards, inputs, reference block                         |
+| Border          | #E9E1D6 | Card and field outlines                                |
+| Primary text    | #111111 | Labels, result values                                  |
+| Secondary text  | #57504A | Units, hints, reference text (7.9:1 on white)          |
+| Accent          | #A9431A | Selected mode, primary value emphasis, large text only |
+| Error text      | #A01B11 | Error messages (7.9:1 on white)                        |
+| Focus ring      | #111111 | 2 px outline with 2 px offset                          |
 
 Rules:
 
@@ -262,8 +275,10 @@ Rules:
 1. Below 720 px: one column. Header, then a sticky primary strip that keeps the
    solved value and feed rate visible while the operator scrolls the controls,
    then controls, then the reference block.
-2. From 720 px: two columns, controls on the left, results on the right, content
-   width capped at 900 px. The sticky strip is not used.
+2. From 720 px: two columns, content width capped at 900 px: controls on the
+   left; on the right, results above the reference block. The two right-hand
+   boxes together stretch to the height of the controls box. The sticky strip
+   is not used.
 3. Fields stack with 16 px gaps, full column width, minimum height 48 px.
 4. The layout reflows without horizontal scrolling at 320, 390, 768, and
    1440 px.
@@ -273,16 +288,19 @@ Rules:
 ## 13. Acceptance criteria
 
 Defaults are nozzle 0.40 mm, width 0.44 mm, layer height 0.20 mm, print speed
-50 mm/s, target flow 10.00 mm³/s, filament diameter 1.75 mm.
+50 mm/s, target flow 10.00 mm³/s, filament diameter 1.75 mm. The first
+computation at page load syncs the target flow to the computed 4.40 mm³/s.
 
-| # | Situation | Expected |
-|---|---|---|
-| 1 | Open the page | Flow mode, primary 4.40 mm³/s, feed rate 1.83 mm/s |
-| 2 | Choose nozzle 0.60 | Width becomes 0.66, primary 6.60 mm³/s, feed rate 2.74 mm/s |
-| 3 | Switch to speed mode, defaults | Primary 113.6 mm/s, feed rate 4.16 mm/s |
-| 4 | Flow mode → speed mode → flow mode | All six values unchanged, no field overwritten |
-| 5 | Clear the extrusion width | Both readouts show an em dash, message names extrusion width |
-| 6 | Set filament diameter to 0 | Both readouts show an em dash, message names filament diameter |
-| 7 | Any valid state | Feed rate equals active flow ÷ (π × (diameter ÷ 2)²) in both modes |
-| 8 | Keyboard only | Every control is reachable and changeable, every readout readable, without a pointer |
-| 9 | 320 px width | No horizontal scrolling, sticky strip visible, all targets at least 44 px |
+| #   | Situation                                  | Expected                                                                                                             |
+| --- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| 1   | Open the page                              | Flow mode, primary 4.40 mm³/s, feed rate 1.83 mm/s                                                                   |
+| 2   | Choose nozzle 0.60                         | Width becomes 0.66, primary 6.60 mm³/s, feed rate 2.74 mm/s                                                          |
+| 3   | Switch to speed mode, defaults             | Primary 50.0 mm/s, feed rate 1.83 mm/s                                                                               |
+| 4   | Flow mode → speed mode → flow mode         | Displayed print speed, target flow, and both readouts unchanged                                                      |
+| 5   | Clear the extrusion width                  | Both readouts show an em dash, message names extrusion width                                                         |
+| 6   | Set filament diameter to 0                 | Both readouts show an em dash, message names filament diameter                                                       |
+| 7   | Any valid state                            | Feed rate equals active flow ÷ (π × (diameter ÷ 2)²) in both modes                                                   |
+| 8   | Keyboard only                              | Every control is reachable and changeable, every readout readable, without a pointer                                 |
+| 9   | 320 px width                               | No horizontal scrolling, sticky strip visible, all targets at least 44 px                                            |
+| 10  | Flow mode, print speed 77, switch to speed | Target flow reads 6.78, primary stays 77.0 mm/s, feed rate 2.82 mm/s                                                 |
+| 11  | Viewport 1024 px wide                      | Reference block sits under results in the right column; both right-hand boxes together match the controls box height |

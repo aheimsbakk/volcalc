@@ -1,19 +1,19 @@
 # Contributing
 
 Developer guide: setup, commands, scripts, and release steps. User
-documentation lives in `README.md` once the page itself exists.
+documentation lives in `README.md`.
 
 ## Setup
 
 No package installation. The project ships no third-party runtime files and
 installs nothing.
 
-| Tool | Version on this machine | Purpose |
-|---|---|---|
-| Node.js | 26.5.0 | Runs the test runner and the end-to-end harness |
-| Python | 3.13.5 | Serves `src/` over HTTP |
-| Biome | environment install | Lint and format |
-| Playwright | environment install, no project copy | Drives a browser in end-to-end tests |
+| Tool       | Version on this machine              | Purpose                                         |
+| ---------- | ------------------------------------ | ----------------------------------------------- |
+| Node.js    | 26.5.0                               | Runs the test runner and the end-to-end harness |
+| Python     | 3.13.5                               | Serves `src/` over HTTP                         |
+| Biome      | environment install                  | Lint and format                                 |
+| Playwright | environment install, no project copy | Drives a browser in end-to-end tests            |
 
 `package.json` holds `"type": "module"` and script shortcuts only. It must stay
 free of `dependencies` and `devDependencies`.
@@ -31,12 +31,13 @@ opening `src/index.html` from the file system does not work.
 
 ## Test commands
 
-The suites land with the implementation. Run them from the repository root:
+Run them from the repository root. Node 26's `--test` treats positional
+arguments as modules or glob patterns, so pass globs, not directories:
 
 ```sh
-node --test tests/unit/                     # pure logic, no browser
-node --test tests/e2e/                      # starts its own server and Chromium
-node --test --test-reporter=spec tests/unit tests/e2e
+node --test "tests/unit/*.test.js"   # pure logic, no browser
+node --test "tests/e2e/*.test.js"    # starts its own server and Chromium
+node --test --test-reporter=spec "tests/unit/*.test.js" "tests/e2e/*.test.js"
 ```
 
 End-to-end tests read these optional environment variables: `APP_PORT`,
@@ -77,9 +78,14 @@ scripts/validate-changelog.sh
 
 ### scripts/verify_codebase_sync.sh
 
-Validates that every path listed in `CODEBASE.md` exists and that no tracked
-source file is missing from it. Created together with the source tree it
-validates.
+Validates that every path listed in `CODEBASE.md` exists, that the fenced
+directory tree matches the disk, and that no file under `src/`, `tests/`, or
+`scripts/` is missing from it. Prints one `FAIL:` line per problem and exits
+non-zero on any drift.
+
+```sh
+scripts/verify_codebase_sync.sh
+```
 
 ## Release steps
 
