@@ -85,7 +85,7 @@ and pass on this machine.
 | Application shell          | `src/index.html`, `src/css/app.css`                                 | Layout and tokens only, no logic                                 |
 | Mode selector              | `src/index.html` markup, `src/css/controls.css`, `src/js/view.js`   | Radio pair semantics live in markup, state change in binder      |
 | Parameter controls         | `src/index.html` markup, `src/css/controls.css`, `src/js/fields.js` | Catalogue drives labels, units, steps, error slots               |
-| Result display             | `src/index.html` markup, `src/css/app.css`, `src/js/view.js`        | Heading, live region, primary value, foot rule                   |
+| Result display             | `src/index.html` markup, `src/css/app.css`, `src/js/view.js`        | Heading, live region, primary value, mode label icon, foot rule  |
 | Formula reference          | `src/index.html` markup, `src/js/fields.js`                         | Two fixed text blocks, one per mode                              |
 | Footer credit              | `src/index.html` markup, `src/css/app.css`                          | Author line and two external links, no logic                     |
 | Decorative layer           | `src/css/decor.css`, inline SVG in `src/index.html`                 | Watermarks, inner depth, ticks, motion; carries no meaning       |
