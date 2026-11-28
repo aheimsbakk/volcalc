@@ -77,6 +77,10 @@ function collectElements() {
     errorSlots,
     wrappers,
     primaryLabel: element('primary-label'),
+    primaryIcons: {
+      flow: element('primary-icon-flow'),
+      speed: element('primary-icon-speed'),
+    },
     primaryValue: element('primary-value'),
     primaryUnit: element('primary-unit'),
     feedValue: element('feed-rate-value'),
@@ -153,6 +157,12 @@ export function bindView(store) {
     }
     renderFieldState(snapshot);
     els.primaryLabel.textContent = PRIMARY_LABEL[snapshot.mode];
+    // The label icon reuses the parameter-box drawing for the same quantity:
+    // droplet for volumetric flow, gauge for print speed. Decorative only.
+    // SVG elements have no `hidden` IDL property, so toggle the attribute
+    // itself; app.css hides `[hidden]` result icons explicitly.
+    els.primaryIcons.flow.toggleAttribute('hidden', snapshot.mode !== 'flow');
+    els.primaryIcons.speed.toggleAttribute('hidden', snapshot.mode !== 'speed');
     els.primaryUnit.textContent = PRIMARY_UNIT[snapshot.mode];
     els.primaryValue.textContent =
       snapshot.primary === null

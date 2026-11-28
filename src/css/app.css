@@ -181,6 +181,12 @@ body {
   color: var(--accent);
 }
 
+/* The UA [hidden] rule does not reach SVG elements in browsers, so hide the
+   inactive mode icon explicitly. See CODEBASE.md 6.9 on hidden vs display. */
+.result-icon[hidden] {
+  display: none;
+}
+
 /* Formula reference */
 
 .reference-text {
@@ -216,19 +222,24 @@ body {
 }
 
 /* The label text sits outside the anchor so only the address itself is
-   clickable, while the anchor still clears the 44 px touch floor. */
+   clickable, while the anchor still clears the 44 px touch floor. The long
+   repository address may break anywhere, so 320 px stays free of horizontal
+   scrolling (BLUEPRINT.md 10.8). */
 .footer-link-group {
   display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
 }
 
 .footer-link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  min-width: 0;
   color: var(--text-primary);
   text-underline-offset: 3px;
+  overflow-wrap: anywhere;
 }
 
 @media (min-width: 720px) {

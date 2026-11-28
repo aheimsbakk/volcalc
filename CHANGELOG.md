@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.5.0] - 2026-11-28
+
+- **why:** Help operators tie the solved value to its parameter at a glance
+- **model:** kompis/qwen3.8-flash-next-iq3_s
+- **tags:** icons, results, footer, e2e
+
+### Added
+
+- Mode icon in front of the primary label in `src/index.html`: the droplet from the Target flow field in flow mode, the gauge from the Print speed field in speed mode, swapped by `src/js/view.js` per render
+- Icon-swap test in `tests/e2e/flow-mode.test.js`
+
+### Fixed
+
+- SVG elements ignore the UA `[hidden]` rule and lack the `hidden` IDL property: `view.js` now uses `toggleAttribute('hidden', ...)` and `app.css` adds `.result-icon[hidden] { display: none }`; noted in `docs/memory`
+- The long repository URL in the footer caused horizontal scrolling at 320 px (caught by the responsive suite): `overflow-wrap: anywhere` and `min-width: 0` on the footer link
+
 ## [0.4.0] - 2026-11-28
 
 - **why:** Credit the author on the page and point readers to the homepage and the source

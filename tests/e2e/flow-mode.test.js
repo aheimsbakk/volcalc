@@ -99,3 +99,15 @@ test('criterion 7: feed rate equals active flow divided by filament area', async
   assert.equal(await feedRateText(page), (flow / area).toFixed(2));
   await context.close();
 });
+
+test('the primary label shows the flow icon in flow mode and the speed icon in speed mode', async () => {
+  const { context, page } = await openApp(browser, server.url);
+  const flowIcon = page.locator('#primary-icon-flow');
+  const speedIcon = page.locator('#primary-icon-speed');
+  assert.ok(await flowIcon.isVisible());
+  assert.ok(await speedIcon.isHidden());
+  await chooseMode(page, 'speed');
+  assert.ok(await flowIcon.isHidden());
+  assert.ok(await speedIcon.isVisible());
+  await context.close();
+});
