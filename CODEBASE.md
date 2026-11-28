@@ -1,0 +1,178 @@
+# CODEBASE — Physical mapping
+
+Maps `BLUEPRINT.md` components to files in this repository. Paths are relative
+to the repository root.
+
+Status: specification only. The files marked `planned` are created in the
+implementation step, which has not started.
+
+## 1. Target stack
+
+| Item | Choice |
+|---|---|
+| Markup | HTML5, single document |
+| Styling | CSS3, custom properties, no preprocessor |
+| Logic | ECMAScript 2022 modules, browser native |
+| Build step | None. No bundler, no transpiler |
+| Runtime dependencies | None, zero third-party files shipped |
+| Package manager | Not used at runtime. `package.json` exists only to declare module type and scripts, with no dependencies |
+| Local server | `python3 -m http.server` (operator command, stdlib) |
+| Unit test runner | `node --test` (Node 26 built-in) |
+| End-to-end runner | `node --test` driving the environment-installed Playwright library |
+| Lint and format | `biome check` (environment-installed) |
+| Browser | Evergreen Chromium, Firefox, Safari. No pinned versions |
+
+## 2. Directory tree
+
+```
+/work
+├── README.md                        User documentation: what the page does    (planned)
+├── CONTRIBUTING.md                  Developer setup, commands, script usage
+├── BLUEPRINT.md                     Architecture specification
+├── CODEBASE.md                      This mapping
+├── CHANGELOG.md                     Release notes, newest version first
+├── AGENTS.md                        Repository working rules
+├── VERSION                          Release version, one X.Y.Z string
+├── package.json                     Module type and script shortcuts, no deps (planned)
+├── biome.json                       Lint and format rules for src, tests, scripts (planned)
+├── .gitignore                       Excludes tmp/, node_modules/, test output
+├── scripts/
+│   ├── bump-version.sh              Raises VERSION by patch, minor, or major
+│   ├── validate-changelog.sh        Checks CHANGELOG.md against VERSION
+│   └── verify_codebase_sync.sh      Checks every path listed here exists   (planned)
+├── docs/
+│   └── memory/
+│       ├── INDEX.md                 Lookup table for archived notes
+│       └── archive/                 One file per decision, preference, warning
+├── src/
+│   ├── index.html                   Document entry, page shell, panel order   (planned)
+│   ├── css/
+│   │   └── app.css                  Design tokens, responsive layout, states  (planned)
+│   └── js/
+│       ├── main.js                  Composition root: store + view wiring     (planned)
+│       ├── fields.js                Field catalogue, blueprint 7.1            (planned)
+│       ├── calc.js                  Calculation engine, blueprint 4.2         (planned)
+│       ├── state.js                 State store, validation, notifications    (planned)
+│       └── view.js                  DOM render and event binding (binder)     (planned)
+└── tests/
+    ├── helpers/
+    │   ├── toolchain.mjs            Locates Playwright and Chromium binaries  (planned)
+    │   ├── server.mjs               Starts and stops the static test server   (planned)
+    │   └── app-page.mjs             Shared page actions and read helpers      (planned)
+    ├── unit/
+    │   ├── calc.test.js             Relations, rounding, parse rules          (planned)
+    │   ├── fields.test.js           Catalogue defaults, steps, visibility     (planned)
+    │   └── state.test.js            Transitions, invariants, error mapping    (planned)
+    └── e2e/
+        ├── flow-mode.test.js        Blueprint criteria 1, 2, 4, 7             (planned)
+        ├── speed-mode.test.js       Blueprint criteria 3, 4, 7                (planned)
+        ├── validation.test.js       Blueprint criteria 5, 6                   (planned)
+        ├── keyboard.test.js         Blueprint criterion 8                     (planned)
+        └── responsive.test.js       Blueprint criterion 9, four viewports     (planned)
+```
+
+## 3. Component to file mapping
+
+| Blueprint component | Physical file | Notes |
+|---|---|---|
+| Application shell | `src/index.html`, `src/css/app.css` | Layout and tokens only, no logic |
+| Mode selector | `src/index.html` markup, `src/js/view.js` | Radio group semantics live in markup, state change in binder |
+| Parameter controls | `src/index.html` markup, `src/js/fields.js` | Catalogue drives labels, units, steps, error slots |
+| Result display | `src/index.html` markup, `src/js/view.js` | Live region for the primary value |
+| Formula reference | `src/index.html` markup, `src/js/fields.js` | Two fixed text blocks, one per mode |
+| Binder | `src/js/view.js` | Only file that reads controls and writes the document |
+| State store | `src/js/state.js` | Sole owner of the state record |
+| Calculation engine | `src/js/calc.js` | Pure, no `document`, no `window` |
+| Field definition catalogue | `src/js/fields.js` | One entry per parameter, blueprint 7.1 |
+| Entry point, page load | `src/js/main.js` | Loads defaults, renders once |
+
+## 4. Entry points
+
+| Purpose | Exact path or command |
+|---|---|
+| Browser entry | `src/index.html` |
+| Script entry | `src/js/main.js`, loaded as a module from `index.html` |
+| Styles entry | `src/css/app.css`, linked from `index.html` |
+| Manual run | `python3 -m http.server -d src 8000`, open `http://localhost:8000/` |
+| Unit tests | `node --test tests/unit/` |
+| End-to-end tests | `node --test tests/e2e/` |
+| All tests | `node --test --test-reporter=spec tests/unit tests/e2e` |
+| Lint and format check | `biome check src tests scripts` |
+| Format write | `biome check --write src tests scripts` |
+| Documentation sync check | `scripts/verify_codebase_sync.sh` |
+| Version bump | `scripts/bump-version.sh [patch|minor|major]` |
+| Changelog check | `scripts/validate-changelog.sh` |
+
+## 5. Naming conventions
+
+| Thing | Convention | Example |
+|---|---|---|
+| Files and directories | kebab-case | `app-page.mjs`, `flow-mode.test.js` |
+| Variables and functions | camelCase | `solveVolumetricFlow` |
+| Classes | PascalCase | `StateStore` |
+| Constants | UPPER_SNAKE_CASE | `NOZZLE_CHOICES` |
+| Field identifiers | kebab-case, shared by markup, CSS, state, tests | `extrusion-width` |
+| HTML ids | `<field identifier>-input`, `<field identifier>-error` | `layer-height-input` |
+| CSS custom properties | `--<role>-<name>` | `--surface-panel` |
+| CSS classes | kebab-case, one per component or state | `result-value`, `field--invalid` |
+| Test files | `<subject>.test.js` | `calc.test.js` |
+| Commit subjects | Conventional Commits, 50 characters | `feat(calc): add feed rate relation` |
+
+## 6. Implementation rationale
+
+1. **Modules without a build.** Browsers load ES modules natively, so `src/js`
+   ships as written. A root `package.json` with `"type": "module"` lets
+   `node --test` import the same `.js` files. Unit tests therefore exercise
+   shipped code instead of a copy. `.mjs` extensions were rejected because the
+   operator's own `python -m http.server` workflow must serve the same files
+   that tests cover.
+2. **Node-testable core.** `calc.js`, `fields.js`, and `state.js` must not
+   reference `document`, `window`, or timers. That constraint is what allows
+   Node to import them with no browser, no jsdom, and no dependency install.
+3. **One DOM door.** `view.js` is the only module that queries or mutates the
+   document, and `main.js` is the only module that connects store to view.
+   Blueprint layer rules become an import check rather than a review opinion.
+4. **Single field identifier.** Markup ids, CSS hooks, state keys, error
+   objects, and test locators all reuse the kebab-case field identifier from
+   `fields.js`, so a renamed field breaks tests instead of drifting silently.
+5. **Playwright without an install.** No package may be added to this
+   repository. `tests/helpers/toolchain.mjs` resolves the library entry in this
+   order: `PLAYWRIGHT_ENTRY`, then a normal `playwright` import, then
+   `playwright/index.mjs` under `$HOME/node_modules`, `/usr/local/lib/node_modules`,
+   and `npm root -g`. A clear failure message names the variable to set.
+6. **Chromium path must be explicit.** The installed Playwright build asks for
+   browser revision 1255 while this machine caches revision 1247. Launches fail
+   unless an executable path is passed. `tests/helpers/toolchain.mjs` therefore
+   picks `CHROME_EXECUTABLE` when set, otherwise the newest
+   `chromium-*/chrome-linux*/chrome` under
+   `${PLAYWRIGHT_BROWSERS_PATH:-$HOME/.cache/ms-playwright}`. Verified working
+   on this machine.
+7. **Test server mirrors the manual one.** `tests/helpers/server.mjs` spawns
+   `python3 -m http.server --bind 127.0.0.1`, waits until the port answers, and
+   terminates the process in teardown. Modules need a JavaScript content type,
+   which a `file://` open cannot provide, so tests always run over HTTP.
+8. **No asset pipeline.** No icon files, no web fonts, no content scripts, no
+   service worker, no manifest. Icons are inline and decorative, which keeps the
+   page offline by construction and removes registry upkeep.
+
+## 7. Environment variables for tests
+
+All optional. Defaults suit this machine.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `APP_PORT` | `8123` | Port for the test static server |
+| `PLAYWRIGHT_ENTRY` | auto-detected | Absolute path to the Playwright module entry |
+| `CHROME_EXECUTABLE` | newest cached Chromium | Browser binary to launch |
+| `BROWSERS_CACHE_DIR` | `$HOME/.cache/ms-playwright` | Browser cache root |
+
+## 8. Registry obligations
+
+1. Creating, renaming, or deleting any file requires updating this file and
+   `CONTRIBUTING.md` in the same change.
+2. `scripts/verify_codebase_sync.sh` parses the paths in sections 2 and 4 and
+   fails on any missing path or any source file absent from this document.
+3. Adding a field means one entry in `fields.js`, one markup block, one
+   acceptance row in `BLUEPRINT.md` section 13, and unit plus end-to-end cases.
+4. `node_modules/`, test output, and screenshots stay out of version control
+   through `.gitignore`.
