@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.2.0] - 2026-11-28
+
+- **why:** Make the page more visually interesting without weakening contrast, touch targets, or the plain readout
+- **model:** kompis/qwen3.8-flash-next-unsloth-ud-iq4_xs
+- **tags:** styling, accessibility, layout, icons
+
+### Added
+
+- `src/css/decor.css`: ornamental layer — one cropped corner watermark per box, a 1 px inner highlight on cards, inner shading in the mode track and input wells, hover colour changes, and the formula rules
+- `src/css/controls.css`: mode selector and field styling, split out of `app.css` so each sheet holds one concern
+- Decorative icons on the six field labels and on all three box headings, including a new visible Results heading with its own icon from 720 px
+- Tab icon in `src/index.html`: the header gauge as an `image/svg+xml` data URI, so it adds no file and no request
+
+### Changed
+
+- Right column splits 3 to 2 between the results and formula boxes; the two readouts now group together, separated by a 64 px tick, with the solved value at 48 px from 720 px
+- Every box uses one padding value on all four sides: 16 px below 720 px and 24 px from there, so headings in the same row line up
+- All decorative icons use the accent colour (5.7:1 on the panel surface); the feed rate icon becomes a filament strand with a down arrow, replacing the droplet
+- `forced-colors` removes watermarks and inner shading, `prefers-reduced-motion` removes the 140 ms colour transitions, and `BLUEPRINT.md` records both plus the new layout rules
+
 ## [0.1.0] - 2026-11-28
 
 - **why:** Build the calculator from the agreed blueprint and keep numbers consistent when flipping solve modes

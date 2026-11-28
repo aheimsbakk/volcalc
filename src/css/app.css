@@ -1,16 +1,22 @@
-/* Design tokens, responsive layout, and states for the Volumetric Speed
-   Calculator. Token values are the single source of truth
-   (BLUEPRINT.md section 11). Light theme only. */
+/* Page shell: design tokens, base typography, header, layout, cards, and
+   readouts. Token values are the single source of truth (BLUEPRINT.md
+   section 11). Light theme only. Parameter controls live in controls.css.
+   The decorative watermark, depth, and motion layer lives in decor.css,
+   which index.html loads last. */
 
 :root {
   --page-bg: #ffffff;
   --surface-panel: #fcf8f3;
   --border: #e9e1d6;
+  --border-strong: #d3c7b8;
   --text-primary: #111111;
   --text-secondary: #57504a;
   --accent: #a9431a;
+  --accent-wash: #f8ece4;
   --error: #a01b11;
+  --error-wash: #fdf0ee;
   --focus-ring: #111111;
+  --panel-highlight: #fffdfb;
 }
 
 * {
@@ -51,7 +57,7 @@ body {
 
 .site-header {
   max-width: 900px;
-  margin: 0 auto 16px;
+  margin: 0 auto 20px;
 }
 
 .header-row {
@@ -69,7 +75,7 @@ body {
 }
 
 .header-icon {
-  color: var(--text-secondary);
+  color: var(--accent);
   flex: none;
 }
 
@@ -90,9 +96,9 @@ body {
 }
 
 .panel {
-  background: var(--surface-panel);
+  background-color: var(--surface-panel);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 16px;
 }
 
@@ -107,6 +113,9 @@ body {
 }
 
 .panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0 0 12px;
   font-size: 1.1rem;
   text-transform: uppercase;
@@ -114,127 +123,15 @@ body {
   color: var(--text-secondary);
 }
 
-/* Mode selector: radio group, sized for touch. */
-
-.mode-selector {
-  border: 0;
-  margin: 0 0 16px;
-  padding: 0;
+.panel-heading-icon {
+  color: var(--accent);
+  flex: none;
 }
 
-.mode-legend {
-  padding: 0;
-  font-weight: 600;
-  margin-bottom: 8px;
-}
-
-.mode-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.mode-option {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  min-width: 44px;
-  padding: 6px 16px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--page-bg);
-  cursor: pointer;
-}
-
-.mode-option input {
-  appearance: none;
-  width: 22px;
-  height: 22px;
-  margin: 0;
-  border: 2px solid var(--text-secondary);
-  border-radius: 50%;
-  display: grid;
-  place-content: center;
-}
-
-.mode-option input::before {
-  content: "";
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: transparent;
-}
-
-.mode-option:has(input:checked) {
-  border-color: var(--accent);
-}
-
-.mode-option input:checked::before {
-  background: var(--accent);
-}
-
-.mode-option input:checked {
-  border-color: var(--accent);
-}
-
-.mode-option-text {
-  font-weight: 600;
-}
-
-/* Fields */
-
-.field-list {
-  display: grid;
-  gap: 16px;
-}
-
-/* The author display rules must not apply while [hidden] is set, or the UA
-   hidden default loses and hidden fields or stale messages stay visible. */
-.field:not([hidden]) {
-  display: grid;
-}
-
-.field {
-  gap: 6px;
-}
-
-.field-label {
-  font-weight: 600;
-}
-
-.field-unit {
-  font-weight: 400;
-  color: var(--text-secondary);
-}
-
-.field-input {
-  width: 100%;
-  min-height: 48px;
-  padding: 8px 12px;
-  font: inherit;
-  color: var(--text-primary);
-  background: var(--page-bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-variant-numeric: tabular-nums;
-}
-
-.field--invalid .field-input {
-  border-color: var(--error);
-}
-
-/* The author display rule must not apply while [hidden] is set, or the UA
-   hidden default loses and stale error messages stay visible. */
-.field-error:not([hidden]) {
-  display: flex;
-}
-
-.field-error {
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  color: var(--error);
+/* The sticky strip has no room for a heading, and the region already carries
+   the same name in its own label (BLUEPRINT.md 12.6). */
+.results-heading {
+  display: none;
 }
 
 /* Results */
@@ -248,6 +145,7 @@ body {
   align-items: center;
   gap: 6px;
   color: var(--text-secondary);
+  font-weight: 600;
 }
 
 .result-line {
@@ -264,8 +162,15 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* The accent marks the value the page solves for. It is 40 px here, so it
+   clears the large-text contrast floor (BLUEPRINT.md 11.6). */
+.result-value--primary {
+  color: var(--accent);
+}
+
 .result-value--secondary {
   font-size: 1.6rem;
+  color: var(--text-primary);
 }
 
 .result-unit {
@@ -288,10 +193,18 @@ body {
 }
 
 @media (min-width: 720px) {
+  /* One padding value on every side of every box, so the inner edges of all
+     three boxes read the same and no value touches a corner. */
+  .panel {
+    padding: 24px;
+  }
+
   .layout {
     display: grid;
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    /* The results row, not the reference row, absorbs the leftover height, so
+       the readout box gets the tall space and the note stays content-sized. */
+    grid-template-rows: minmax(min-content, 3fr) minmax(min-content, 2fr);
     grid-template-areas:
       "controls results"
       "controls reference";
@@ -301,12 +214,43 @@ body {
     grid-area: controls;
   }
 
+  /* Box padding comes from the shared .panel rule above, so this box starts its
+     heading on the same line as the other two. */
   .results-panel {
     grid-area: results;
     order: 0;
     position: static;
     flex-direction: column;
-    align-self: start;
+    gap: 8px;
+  }
+
+  .results-heading {
+    display: flex;
+    margin-bottom: 0;
+  }
+
+  /* The 160 px basis is a width on the mobile strip and a height in this
+     column, which is what left empty space under each value here. */
+  .result-block {
+    flex: 0 0 auto;
+  }
+
+  /* Auto margins centre the pair as one group in the free height under the
+     heading, so the solved value and the feed rate stay together. */
+  .result-block--primary {
+    margin-top: auto;
+  }
+
+  .result-block--feed {
+    margin-bottom: auto;
+  }
+
+  .result-value--primary {
+    font-size: 3rem;
+  }
+
+  .result-value--secondary {
+    font-size: 1.75rem;
   }
 
   .reference-panel {

@@ -1,0 +1,128 @@
+/* Decorative layer: corner watermarks on the panels, inner depth on cards and
+   wells, hover and selection colour changes, and the formula rules. Nothing
+   here carries information (BLUEPRINT.md 10.10): deleting this file leaves
+   every label, value, and error message readable. index.html loads it last so
+   its few overrides win over app.css and controls.css. */
+
+/* Watermarks are inline SVG data URIs, so they add no files to register and no
+   network requests. Negative offsets push each drawing into the panel corner so
+   the panel edge crops it, which keeps the shape out of the text column. Stroke
+   alpha stays at 0.13 or below: text over the darkest watermark pixel keeps
+   better than 15:1 contrast, far above the 7:1 floor in BLUEPRINT.md 11.5. */
+
+.controls-panel {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='rgba(87,80,74,0.11)' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M112 60 86 105H34L8 60 34 15h52z'/%3E%3Ccircle cx='60' cy='60' r='17'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: bottom -34px right -22px;
+  background-size: 164px 164px;
+}
+
+.results-panel {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='rgba(87,80,74,0.10)' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M60 10c18 22 28 36 28 49a28 28 0 0 1-56 0c0-13 10-27 28-49z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: bottom -10px right 8px;
+  background-size: 112px 112px;
+}
+
+.reference-panel {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='rgba(87,80,74,0.09)' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8' y='42' width='104' height='40' rx='4'/%3E%3Cpath d='M28 42v14M48 42v14M68 42v14M88 42v14'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: bottom -22px right -14px;
+  background-size: 112px 112px;
+}
+
+/* Colour-only motion on the controls the operator touches, limited to 140 ms
+   (BLUEPRINT.md 11.7). Nothing animates position or size, so the numbers never
+   move while they are read. */
+
+.mode-option,
+.mode-option input,
+.mode-option input::before,
+.field-input {
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+@media (hover: hover) {
+  .mode-option:hover,
+  .field-input:hover {
+    border-color: var(--border-strong);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mode-option,
+  .mode-option input,
+  .mode-option input::before,
+  .field-input {
+    transition: none;
+  }
+}
+
+/* Depth without a drop shadow: a 1 px inner highlight raises a card, and inner
+   shading recesses the mode track and the input wells. An outer blurred shadow
+   would soften the card edge that low-vision readers use to find the panel
+   bounds (BLUEPRINT.md 11.4). */
+
+.panel {
+  box-shadow: inset 0 1px 0 var(--panel-highlight);
+}
+
+.mode-options,
+.field-input {
+  box-shadow: inset 0 1px 2px rgba(17, 17, 17, 0.06);
+}
+
+.field--invalid .field-input {
+  box-shadow: inset 0 0 0 1px var(--error);
+}
+
+.field-input:focus {
+  border-color: var(--accent);
+}
+
+/* Focus must not hide the invalid outline: both rules would otherwise carry
+  (0, 2, 0) and this file is loaded after controls.css. */
+.field--invalid .field-input:focus {
+  border-color: var(--error);
+}
+
+/* Standing rule on each formula line marks the reference block as a note, so
+   it does not read as a second set of controls. */
+.reference-text {
+  border-left: 2px solid var(--border);
+  padding-left: 10px;
+}
+
+/* Short tick between the two readouts. A full-width rule would cut across the
+   droplet watermark, so the break in the column is marked with a 64 px tick
+   that never reaches the corner. */
+@media (min-width: 720px) {
+  .result-block--feed::before {
+    content: "";
+    display: block;
+    width: 64px;
+    height: 2px;
+    margin-bottom: 16px;
+    background-color: var(--border-strong);
+  }
+}
+
+/* A forced-colours request replaces the palette, so the ornamental paint is
+   dropped instead of fought (BLUEPRINT.md 11.8). Text, borders, and the focus
+   ring are left alone. */
+@media (forced-colors: active) {
+  .controls-panel,
+  .results-panel,
+  .reference-panel {
+    background-image: none;
+  }
+
+  .panel,
+  .mode-options,
+  .field-input,
+  .field--invalid .field-input {
+    box-shadow: none;
+  }
+}
