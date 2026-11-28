@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.3.0] - 2026-11-28
+
+- **why:** Publish the page on GitHub Pages so operators need no self-hosting
+- **model:** kompis/qwen3.8-flash-next-iq3_s
+- **tags:** deploy, github-pages, ci, docs-sync
+
+### Added
+
+- `.github/workflows/deploy-pages.yml`: uploads `src/` as the Pages artifact and deploys it on push to `main` or manual dispatch, with no build step and pinned actions (`checkout@v7.0.1`, `upload-pages-artifact@v5.0.0`, `deploy-pages@v5.0.1`)
+- `CONTRIBUTING.md`: a Deploy section naming the trigger, the Pages source setting, and the site address
+
+### Changed
+
+- `AGENTS.md` CI rule now allows exactly one workflow and keeps lint and tests local
+- `BLUEPRINT.md` Delivery row and `CODEBASE.md` tree and entry points record the Pages publication
+
 ## [0.2.0] - 2026-11-28
 
 - **why:** Make the page more visually interesting without weakening contrast, touch targets, or the plain readout
