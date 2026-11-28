@@ -87,6 +87,15 @@ non-zero on any drift.
 scripts/verify_codebase_sync.sh
 ```
 
+## Deploy
+
+`.github/workflows/deploy-pages.yml` publishes `src/` to GitHub Pages. It runs
+on every push to `main` and on manual dispatch from the Actions tab. There is
+no build step: the workflow uploads `src/` as the Pages artifact and deploys
+it. Lint and tests do not run in CI; run them locally before pushing. The
+repository's Pages source must be set to "GitHub Actions" in its settings.
+After a successful run the site is at `https://aheimsbakk.github.io/volcalc/`.
+
 ## Release steps
 
 1. Run tests and `biome check`.

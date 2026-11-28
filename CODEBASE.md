@@ -37,6 +37,9 @@ and pass on this machine.
 ├── biome.json                       Lint and format rules for src, tests, scripts
 ├── todo.txt                         Active task list (todo.txt format)
 ├── .gitignore                       Excludes tmp/, node_modules/, test output
+├── .github/
+│   └── workflows/
+│       └── deploy-pages.yml         Publishes src/ to GitHub Pages on push to main
 ├── scripts/
 │   ├── bump-version.sh              Raises VERSION by patch, minor, or major
 │   ├── validate-changelog.sh        Checks CHANGELOG.md against VERSION
@@ -104,6 +107,7 @@ and pass on this machine.
 | Lint and format check    | `biome check src tests scripts`                                                 |
 | Format write             | `biome check --write src tests scripts`                                         |
 | Documentation sync check | `scripts/verify_codebase_sync.sh`                                               |
+| Pages deploy             | `.github/workflows/deploy-pages.yml`, on push to `main` or manual dispatch      |
 | Version bump             | `scripts/bump-version.sh [patch \| minor \| major]`                             |
 | Changelog check          | `scripts/validate-changelog.sh`                                                 |
 

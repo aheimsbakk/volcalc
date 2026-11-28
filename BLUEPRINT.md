@@ -13,14 +13,14 @@ Deterministic. Offline after page load. No accounts, no server logic.
 
 ## 2. Users and platform
 
-| Item                  | Decision                                        |
-| --------------------- | ----------------------------------------------- |
-| Primary user          | Operator tuning slicer speed and flow values    |
-| Devices               | Phone browsers and desktop browsers             |
-| Delivery              | Static documents served over HTTP               |
-| Runtime network calls | None                                            |
-| Viewport widths       | 320 px and wider; two-column layout from 720 px |
-| Vision requirement    | Light theme only, high contrast, large numerals |
+| Item                  | Decision                                                                       |
+| --------------------- | ------------------------------------------------------------------------------ |
+| Primary user          | Operator tuning slicer speed and flow values                                   |
+| Devices               | Phone browsers and desktop browsers                                            |
+| Delivery              | Static documents served over HTTP; published to GitHub Pages on push to `main` |
+| Runtime network calls | None                                                                           |
+| Viewport widths       | 320 px and wider; two-column layout from 720 px                                |
+| Vision requirement    | Light theme only, high contrast, large numerals                                |
 
 ## 3. Scope
 
