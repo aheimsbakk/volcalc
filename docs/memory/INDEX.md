@@ -8,3 +8,4 @@
 | Serve src with python http.server, keep it the only server       | preference | medium     | serving, workflow, es-modules, no-build       |         | archive/2026-11-28-serve-src-with-python-http-server.md       |
 | Node 26 --test needs globs; python http.server needs -u in pipes | warning    | medium     | testing, node, python, toolchain              |         | archive/2026-11-28-node26-test-globs-python-u.md              |
 | Playwright screenshots catch mid-transition paint                | warning    | medium     | playwright, e2e, screenshots, css-transitions |         | archive/2026-11-28-playwright-screenshots-mid-transition.md   |
+| SVG elements ignore the UA [hidden] rule and lack the hidden IDL | warning    | medium     | svg, hidden, css, dom, e2e                    |         | archive/2026-11-28-svg-hidden-attribute-ignored.md            |
