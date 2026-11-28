@@ -242,33 +242,62 @@ analytics, no network requests. Defaults are the only initial state.
 8. Layout must not clip at 200 percent text scaling and must not scroll
    horizontally at 320 px width.
 9. Readouts remain reachable by assistive technology as text, not images.
+10. Decorative icons and panel watermarks are invisible to assistive
+    technology and carry no meaning. Removing every one of them leaves the page
+    complete and readable.
 
 ## 11. Visual design
 
 Light theme only. Warm neutral tokens on a white page. Token values are the
 single source of truth and are grouped in one place.
 
-| Token role      | Value   | Use                                                    |
-| --------------- | ------- | ------------------------------------------------------ |
-| Page background | #FFFFFF | Whole page                                             |
-| Panel surface   | #FCF8F3 | Cards, inputs, reference block                         |
-| Border          | #E9E1D6 | Card and field outlines                                |
-| Primary text    | #111111 | Labels, result values                                  |
-| Secondary text  | #57504A | Units, hints, reference text (7.9:1 on white)          |
-| Accent          | #A9431A | Selected mode, primary value emphasis, large text only |
-| Error text      | #A01B11 | Error messages (7.9:1 on white)                        |
-| Focus ring      | #111111 | 2 px outline with 2 px offset                          |
+| Token role      | Value   | Use                                                                  |
+| --------------- | ------- | -------------------------------------------------------------------- |
+| Page background | #FFFFFF | Whole page, input wells                                              |
+| Panel surface   | #FCF8F3 | Cards, reference block                                               |
+| Border          | #E9E1D6 | Card and field outlines                                              |
+| Strong border   | #D3C7B8 | Hover outline on a control (3.1:1 against the panel surface)         |
+| Primary text    | #111111 | Labels, secondary result values                                      |
+| Secondary text  | #57504A | Units, hints, reference text (7.9:1 on white)                        |
+| Accent          | #A9431A | Selected mode, primary value, decorative drawings (5.7:1 on surface) |
+| Accent wash     | #F8ECE4 | Selected mode background                                             |
+| Error text      | #A01B11 | Error messages (7.9:1 on white, 7.1:1 on the error wash)             |
+| Error wash      | #FDF0EE | Background of an invalid input                                       |
+| Panel highlight | #FFFDFB | 1 px inner top highlight on cards                                    |
+| Focus ring      | #111111 | 2 px outline with 2 px offset                                        |
 
 Rules:
 
-1. System font stack. No font files, no external stylesheets, no scripts from
-   other origins.
+1. System font stack. No font files, no stylesheets from other origins, no
+   scripts from other origins. The page icon is the same inline drawing as the
+   header gauge, inverted onto an accent tile, carried as an SVG data URI inside
+   the document head: no extra file, no extra request. Bitmap touch icons are
+   out of scope, so a browser that requires a PNG file shows its own fallback.
 2. Digits in readouts use fixed-width figures so values do not shift while
    typing.
-3. Icons are inline drawings, decorative only, hidden from assistive technology.
-4. Cards use a 1 px border and no drop shadow, which keeps edges legible for
-   low-vision readers.
-5. Colour values may be tuned later without touching structure.
+3. Icons are inline drawings, decorative only, hidden from assistive
+   technology. An icon repeats nothing the adjacent text does not already say,
+   so no information travels by icon alone. Every decorative icon uses the
+   accent colour, 5.7:1 on the panel surface and above the 3:1 floor for
+   graphics. The error icon is the one exception: it keeps the error colour so
+   it matches its own message.
+4. Cards use a 1 px border and no outer drop shadow, which keeps edges legible
+   for low-vision readers. Depth comes from a 1 px inner top highlight on a
+   card and inner shading inside an input well, never from a blurred outer
+   shadow.
+5. Each panel carries one oversized corner watermark: a decorative outline
+   drawing of the subject of that panel, anchored bottom-right, cropped by the
+   panel edge, and drawn at 14 percent alpha or less. Watermarks are inline
+   drawings, so they add no files and no network requests. Text never depends
+   on the surface under a watermark: measured against the darkest watermark
+   pixel, body text keeps 7:1 and readouts keep 4.5:1.
+6. The primary readout uses the accent colour. Only values of 40 px or larger
+   may use it; the feed rate stays in primary text colour.
+7. Motion is limited to colour changes of 150 ms or less on hover, focus, and
+   selection. A reduced-motion preference removes all of it.
+8. A forced-colours or high-contrast request removes watermarks, inner
+   highlights, and inner shading, leaving text, borders, and focus rings.
+9. Colour values may be tuned later without touching structure.
 
 ## 12. Responsive layout
 
@@ -276,14 +305,26 @@ Rules:
    solved value and feed rate visible while the operator scrolls the controls,
    then controls, then the reference block.
 2. From 720 px: two columns, content width capped at 900 px: controls on the
-   left; on the right, results above the reference block. The two right-hand
-   boxes together stretch to the height of the controls box. The sticky strip
-   is not used.
+   left; on the right, results above the reference block, the two sharing the
+   column height 3 to 2. The two right-hand boxes together stretch to the height
+   of the controls box. The sticky strip is not used.
 3. Fields stack with 16 px gaps, full column width, minimum height 48 px.
 4. The layout reflows without horizontal scrolling at 320, 390, 768, and
    1440 px.
 5. Input types and their virtual keyboards favour decimal entry on touch
    devices.
+6. The results box names itself: a Results heading with its own icon sits at the
+   top of the box from 720 px. Below that width the heading is removed to keep
+   the sticky strip short, and the region keeps the same accessible name through
+   its own label.
+7. Every box uses one padding value on all four sides: 16 px below 720 px and
+   24 px from there. Equal padding lines up the inner edges of the boxes, puts
+   headings in the same row on the same line, and keeps every value clear of the
+   corners.
+8. In the wide results box the heading sits at the top and the two readouts stay
+   together as one group, centred in the height below it and separated by a
+   short rule that stops before the corner watermark. The solved value grows to
+   at least 48 px.
 
 ## 13. Acceptance criteria
 

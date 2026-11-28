@@ -48,7 +48,9 @@ and pass on this machine.
 ├── src/
 │   ├── index.html                   Document entry, page shell, panel order
 │   ├── css/
-│   │   └── app.css                  Design tokens, responsive layout, states
+│   │   ├── app.css                  Design tokens, page shell, readouts, layout
+│   │   ├── controls.css             Mode selector and field styling
+│   │   └── decor.css                Watermarks, inner depth, motion
 │   └── js/
 │       ├── main.js                  Composition root: store + view wiring
 │       ├── fields.js                Field catalogue, blueprint 7.1
@@ -74,18 +76,19 @@ and pass on this machine.
 
 ## 3. Component to file mapping
 
-| Blueprint component        | Physical file                               | Notes                                                            |
-| -------------------------- | ------------------------------------------- | ---------------------------------------------------------------- |
-| Application shell          | `src/index.html`, `src/css/app.css`         | Layout and tokens only, no logic                                 |
-| Mode selector              | `src/index.html` markup, `src/js/view.js`   | Radio group semantics live in markup, state change in binder     |
-| Parameter controls         | `src/index.html` markup, `src/js/fields.js` | Catalogue drives labels, units, steps, error slots               |
-| Result display             | `src/index.html` markup, `src/js/view.js`   | Live region for the primary value                                |
-| Formula reference          | `src/index.html` markup, `src/js/fields.js` | Two fixed text blocks, one per mode                              |
-| Binder                     | `src/js/view.js`                            | Only file that reads controls and writes the document            |
-| State store                | `src/js/state.js`                           | Sole owner of the state record; flow-pair sync per blueprint 4.2 |
-| Calculation engine         | `src/js/calc.js`                            | Pure, no `document`, no `window`                                 |
-| Field definition catalogue | `src/js/fields.js`                          | One entry per parameter, blueprint 7.1                           |
-| Entry point, page load     | `src/js/main.js`                            | Loads defaults, renders once                                     |
+| Blueprint component        | Physical file                                                       | Notes                                                            |
+| -------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Application shell          | `src/index.html`, `src/css/app.css`                                 | Layout and tokens only, no logic                                 |
+| Mode selector              | `src/index.html` markup, `src/css/controls.css`, `src/js/view.js`   | Radio pair semantics live in markup, state change in binder      |
+| Parameter controls         | `src/index.html` markup, `src/css/controls.css`, `src/js/fields.js` | Catalogue drives labels, units, steps, error slots               |
+| Result display             | `src/index.html` markup, `src/css/app.css`, `src/js/view.js`        | Heading, live region, primary value, foot rule                   |
+| Formula reference          | `src/index.html` markup, `src/js/fields.js`                         | Two fixed text blocks, one per mode                              |
+| Decorative layer           | `src/css/decor.css`, inline SVG in `src/index.html`                 | Watermarks, inner depth, ticks, motion; carries no meaning       |
+| Binder                     | `src/js/view.js`                                                    | Only file that reads controls and writes the document            |
+| State store                | `src/js/state.js`                                                   | Sole owner of the state record; flow-pair sync per blueprint 4.2 |
+| Calculation engine         | `src/js/calc.js`                                                    | Pure, no `document`, no `window`                                 |
+| Field definition catalogue | `src/js/fields.js`                                                  | One entry per parameter, blueprint 7.1                           |
+| Entry point, page load     | `src/js/main.js`                                                    | Loads defaults, renders once                                     |
 
 ## 4. Entry points
 
@@ -93,7 +96,7 @@ and pass on this machine.
 | ------------------------ | ------------------------------------------------------------------------------- |
 | Browser entry            | `src/index.html`                                                                |
 | Script entry             | `src/js/main.js`, loaded as a module from `index.html`                          |
-| Styles entry             | `src/css/app.css`, linked from `index.html`                                     |
+| Styles entry             | `src/css/app.css`, `controls.css`, `decor.css`, linked in that order            |
 | Manual run               | `python3 -m http.server -d src 8000`, open `http://localhost:8000/`             |
 | Unit tests               | `node --test "tests/unit/*.test.js"`                                            |
 | End-to-end tests         | `node --test "tests/e2e/*.test.js"`                                             |
@@ -101,7 +104,7 @@ and pass on this machine.
 | Lint and format check    | `biome check src tests scripts`                                                 |
 | Format write             | `biome check --write src tests scripts`                                         |
 | Documentation sync check | `scripts/verify_codebase_sync.sh`                                               |
-| Version bump             | `scripts/bump-version.sh [patch                                                 | minor | major]` |
+| Version bump             | `scripts/bump-version.sh [patch \| minor \| major]`                             |
 | Changelog check          | `scripts/validate-changelog.sh`                                                 |
 
 ## 5. Naming conventions
@@ -158,11 +161,14 @@ and pass on this machine.
    which a `file://` open cannot provide, so tests always run over HTTP.
 8. **No asset pipeline.** No icon files, no web fonts, no content scripts, no
    service worker, no manifest. Icons are inline and decorative, which keeps
-   the page offline by construction and removes registry upkeep.
+   the page offline by construction and removes registry upkeep. The tab icon
+   follows the same rule: a `link rel="icon"` in `index.html` carries the gauge
+   as an SVG data URI, so it adds no file and no request. A browser that needs a
+   bitmap touch icon, such as iOS Home Screen, shows its own fallback.
 9. **Hidden attribute over display rules.** An author `display: flex` or
    `display: grid` rule overrides the UA `[hidden] { display: none }` default
    and leaves hidden fields or stale error slots visible. The two display
-   rules in `app.css` that could collide (`.field`, `.field-error`) are
+   rules in `controls.css` that could collide (`.field`, `.field-error`) are
    therefore scoped to `:not([hidden])` instead of using `!important`.
    Inactive flow-related fields hide their whole wrapper, so no disabled
    boxes or companion text appear. Caught by the test suites.
@@ -171,6 +177,30 @@ and pass on this machine.
     the rounded display value; `view.js` formats the two synced inputs with
     `roundHalfUp` at their display precision. Round-tripping a mode flip is
     therefore exact in the store and clean on screen.
+11. **Three stylesheets, one concern each.** `app.css` holds the tokens, page
+    shell, and readouts; `controls.css` holds the mode selector and fields;
+    `decor.css` holds the ornamental layer. The split keeps every sheet well
+    under the 300-line review limit in `.opencode/RULES.md` 16, and it keeps the
+    decoration separable: deleting the `decor.css` link leaves a complete,
+    readable page (blueprint 10.10). Load order is shell, controls, decor.
+12. **Watermarks are backgrounds, not elements.** Each panel gets one oversized
+    outline drawing as an inline SVG data URI at 13 percent alpha or less,
+    pushed into the corner with a negative background position so the panel edge
+    crops it. Nothing enters the DOM, so assistive technology, the tab order,
+    and the existing locators are untouched, and the page still makes no network
+    requests. `prefers-reduced-motion` removes the colour transitions and
+    `forced-colors` removes the watermarks and inner shading.
+13. **Wide readout fills its own box.** From 720 px the two right-hand boxes
+    share the column height 3 to 2 (`minmax(min-content, 3fr)` for the results
+    row and `minmax(min-content, 2fr)` for the reference row), the
+    heading sits at the top under the shared 24 px box padding, and the two
+    readouts stay together as a group centred in the height below it.
+    Two traps are handled there: `.result-block` carries `flex: 1 1 160px`,
+    which is a width on the mobile strip but a height in the desktop column, so
+    the query resets it to `0 0 auto` and centres the pair with
+    `margin-top: auto` and `margin-bottom: auto`; and the Results heading is
+    `display: none` below 720 px to keep the sticky strip short, so the section
+    carries `aria-label="Results"` instead of `aria-labelledby`.
 
 ## 7. Environment variables for tests
 
