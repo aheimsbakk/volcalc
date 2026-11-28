@@ -1,0 +1,13 @@
+{
+  "name": "volumetric-speed-calculator",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "serve": "python3 -m http.server -d src 8000",
+    "test": "node --test --test-reporter=spec tests/unit tests/e2e",
+    "test:unit": "node --test tests/unit/",
+    "test:e2e": "node --test tests/e2e/",
+    "lint": "biome check src tests scripts",
+    "format": "biome check --write src tests scripts"
+  }
+}

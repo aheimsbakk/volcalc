@@ -1,0 +1,315 @@
+/* Design tokens, responsive layout, and states for the Volumetric Speed
+   Calculator. Token values are the single source of truth
+   (BLUEPRINT.md section 11). Light theme only. */
+
+:root {
+  --page-bg: #ffffff;
+  --surface-panel: #fcf8f3;
+  --border: #e9e1d6;
+  --text-primary: #111111;
+  --text-secondary: #57504a;
+  --accent: #a9431a;
+  --error: #a01b11;
+  --focus-ring: #111111;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--page-bg);
+  color: var(--text-primary);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+body {
+  margin: 0;
+  padding: 16px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Header */
+
+.site-header {
+  max-width: 900px;
+  margin: 0 auto 16px;
+}
+
+.header-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.site-title {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.header-icon {
+  color: var(--text-secondary);
+  flex: none;
+}
+
+.site-tagline {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+}
+
+/* Layout: one column with a sticky results strip below 720 px,
+   two columns from 720 px (BLUEPRINT.md section 12). */
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.panel {
+  background: var(--surface-panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.results-panel {
+  order: -1;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+}
+
+.panel-heading {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+/* Mode selector: radio group, sized for touch. */
+
+.mode-selector {
+  border: 0;
+  margin: 0 0 16px;
+  padding: 0;
+}
+
+.mode-legend {
+  padding: 0;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.mode-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mode-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--page-bg);
+  cursor: pointer;
+}
+
+.mode-option input {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 2px solid var(--text-secondary);
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+}
+
+.mode-option input::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.mode-option:has(input:checked) {
+  border-color: var(--accent);
+}
+
+.mode-option input:checked::before {
+  background: var(--accent);
+}
+
+.mode-option input:checked {
+  border-color: var(--accent);
+}
+
+.mode-option-text {
+  font-weight: 600;
+}
+
+/* Fields */
+
+.field-list {
+  display: grid;
+  gap: 16px;
+}
+
+/* The author display rules must not apply while [hidden] is set, or the UA
+   hidden default loses and hidden fields or stale messages stay visible. */
+.field:not([hidden]) {
+  display: grid;
+}
+
+.field {
+  gap: 6px;
+}
+
+.field-label {
+  font-weight: 600;
+}
+
+.field-unit {
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.field-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  font: inherit;
+  color: var(--text-primary);
+  background: var(--page-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.field--invalid .field-input {
+  border-color: var(--error);
+}
+
+/* The author display rule must not apply while [hidden] is set, or the UA
+   hidden default loses and stale error messages stay visible. */
+.field-error:not([hidden]) {
+  display: flex;
+}
+
+.field-error {
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--error);
+}
+
+/* Results */
+
+.result-block {
+  flex: 1 1 160px;
+}
+
+.result-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+}
+
+.result-line {
+  margin: 4px 0 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.result-value {
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-value--secondary {
+  font-size: 1.6rem;
+}
+
+.result-unit {
+  color: var(--text-secondary);
+}
+
+.result-icon {
+  color: var(--accent);
+}
+
+/* Formula reference */
+
+.reference-text {
+  margin: 0 0 8px;
+  color: var(--text-secondary);
+}
+
+.reference-text:last-child {
+  margin-bottom: 0;
+}
+
+@media (min-width: 720px) {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      "controls results"
+      "controls reference";
+  }
+
+  .controls-panel {
+    grid-area: controls;
+  }
+
+  .results-panel {
+    grid-area: results;
+    order: 0;
+    position: static;
+    flex-direction: column;
+    align-self: start;
+  }
+
+  .reference-panel {
+    grid-area: reference;
+  }
+}

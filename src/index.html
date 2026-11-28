@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Convert between volumetric flow, print speed, and filament feed rate for fused filament fabrication." />
+    <title>Volumetric Speed Calculator</title>
+    <link rel="stylesheet" href="css/app.css" />
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-row">
+        <h1 class="site-title">Volumetric speed calculator</h1>
+        <svg class="header-icon" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" focusable="false">
+          <circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="3" />
+          <path d="M14 30a12 12 0 0 1 20 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+          <path d="M24 30l7-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+          <circle cx="24" cy="30" r="2.5" fill="currentColor" />
+        </svg>
+      </div>
+      <p class="site-tagline">Enter the geometry and speed you know. Read the missing value and the filament feed rate.</p>
+    </header>
+
+    <main class="layout">
+      <section class="panel controls-panel" aria-labelledby="controls-heading">
+        <h2 id="controls-heading" class="panel-heading">Parameters</h2>
+
+        <fieldset class="mode-selector">
+          <legend class="mode-legend">Solve for</legend>
+          <div class="mode-options">
+            <label class="mode-option" for="mode-flow">
+              <input type="radio" id="mode-flow" name="solve-mode" value="flow" checked />
+              <span class="mode-option-text">Volumetric flow</span>
+            </label>
+            <label class="mode-option" for="mode-speed">
+              <input type="radio" id="mode-speed" name="solve-mode" value="speed" />
+              <span class="mode-option-text">Print speed</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="field-list">
+          <div class="field" data-field="nozzle-diameter">
+            <label class="field-label" for="nozzle-diameter-input">Nozzle diameter <span class="field-unit">mm</span></label>
+            <select class="field-input" id="nozzle-diameter-input" aria-describedby="nozzle-diameter-error">
+              <option value="0.2">0.20</option>
+              <option value="0.25">0.25</option>
+              <option value="0.3">0.30</option>
+              <option value="0.4" selected>0.40</option>
+              <option value="0.5">0.50</option>
+              <option value="0.6">0.60</option>
+              <option value="0.8">0.80</option>
+            </select>
+            <p class="field-error" id="nozzle-diameter-error" hidden>
+              <svg class="field-error-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M8 4.5v4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /><circle cx="8" cy="11.4" r="1.05" fill="currentColor" /></svg>
+              <span></span>
+            </p>
+          </div>
+
+          <div class="field" data-field="extrusion-width">
+            <label class="field-label" for="extrusion-width-input">Extrusion width <span class="field-unit">mm</span></label>
+            <input class="field-input" id="extrusion-width-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="extrusion-width-error" value="0.44" />
+            <p class="field-error" id="extrusion-width-error" hidden>
+              <svg class="field-error-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M8 4.5v4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /><circle cx="8" cy="11.4" r="1.05" fill="currentColor" /></svg>
+              <span></span>
+            </p>
+          </div>
+
+          <div class="field" data-field="layer-height">
+            <label class="field-label" for="layer-height-input">Layer height <span class="field-unit">mm</span></label>
+            <input class="field-input" id="layer-height-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="layer-height-error" value="0.2" />
+            <p class="field-error" id="layer-height-error" hidden>
+              <svg class="field-error-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M8 4.5v4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /><circle cx="8" cy="11.4" r="1.05" fill="currentColor" /></svg>
+              <span></span>
+            </p>
+          </div>
+
+          <div class="field" data-field="print-speed">
+            <label class="field-label" for="print-speed-input">Print speed <span class="field-unit">mm/s</span></label>
+            <input class="field-input" id="print-speed-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="print-speed-error" value="50.0" />
+            <p class="field-error" id="print-speed-error" hidden>
+              <svg class="field-error-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M8 4.5v4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /><circle cx="8" cy="11.4" r="1.05" fill="currentColor" /></svg>
+              <span></span>
+            </p>
+          </div>
+
+          <div class="field" data-field="target-flow">
+            <label class="field-label" for="target-flow-input">Target volumetric flow <span class="field-unit">mm³/s</span></label>
+            <input class="field-input" id="target-flow-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="target-flow-error" value="4.40" />
+            <p class="field-error" id="target-flow-error" hidden>
+              <svg class="field-error-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M8 4.5v4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /><circle cx="8" cy="11.4" r="1.05" fill="currentColor" /></svg>
+              <span></span>
+            </p>
+          </div>
+
+          <div class="field" data-field="filament-diameter">
+            <label class="field-label" for="filament-diameter-input">Filament diameter <span class="field-unit">mm</span></label>
+            <input class="field-input" id="filament-diameter-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="filament-diameter-error" value="1.75" />
+            <p class="field-error" id="filament-diameter-error" hidden>
+              <svg class="field-error-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M8 4.5v4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /><circle cx="8" cy="11.4" r="1.05" fill="currentColor" /></svg>
+              <span></span>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel results-panel" id="results" aria-labelledby="results-heading">
+        <h2 id="results-heading" class="visually-hidden">Results</h2>
+        <div class="result-block">
+          <span class="result-label" id="primary-label">Volumetric flow</span>
+          <p class="result-line">
+            <span class="result-value" id="primary-value">—</span>
+            <span class="result-unit" id="primary-unit">mm³/s</span>
+          </p>
+        </div>
+        <div class="result-block">
+          <span class="result-label">
+            <svg class="result-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 3c3.5 4.4 6 7.6 6 10.5a6 6 0 0 1-12 0C6 10.6 8.5 7.4 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
+            Filament feed rate
+          </span>
+          <p class="result-line">
+            <span class="result-value result-value--secondary" id="feed-rate-value">—</span>
+            <span class="result-unit">mm/s</span>
+          </p>
+        </div>
+        <p class="visually-hidden" id="result-live" aria-live="polite"></p>
+      </section>
+
+      <section class="panel reference-panel" aria-labelledby="reference-heading">
+        <h2 id="reference-heading" class="panel-heading">Formula</h2>
+        <p id="formula-text" class="reference-text">Volumetric flow = layer height × extrusion width × print speed</p>
+        <p class="reference-text">Filament feed rate = volumetric flow ÷ (π × (filament diameter ÷ 2)²)</p>
+      </section>
+    </main>
+  </body>
+</html>
