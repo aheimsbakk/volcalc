@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.5.1] - 2026-11-29
+
+- **why:** The name promised speed while the page solves flow first, and slicers label that value "Max volumetric speed", so the page now says so
+- **model:** kompis/qwen3.8-flash-next-iq3_s
+- **tags:** naming, copy, slicer
+
+### Changed
+
+- Page title and `<h1>` now read "Volumetric Flow Calculator" (`src/index.html`)
+- The intro text ends with: Note that slicers often call volumetric flow "Max volumetric speed" (`src/index.html`)
+
+### Added
+
+- `BLUEPRINT.md` scope item 8 and acceptance criterion 13; intro-text test in `tests/e2e/flow-mode.test.js`
+
 ## [0.5.0] - 2026-11-28
 
 - **why:** Help operators tie the solved value to its parameter at a glance

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Convert between volumetric flow, print speed, and filament feed rate for fused filament fabrication." />
-    <title>Volumetric Speed Calculator</title>
+    <title>Volumetric Flow Calculator</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23A9431A'/%3E%3Cg fill='none' stroke='%23FCF8F3' stroke-width='3.6' stroke-linecap='round'%3E%3Cpath d='M10.8 23.2a14 14 0 1 1 26.4 0'/%3E%3Cpath d='M24 28 29.7 19.8'/%3E%3C/g%3E%3Ccircle cx='24' cy='28' r='3.4' fill='%23FCF8F3'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="css/app.css" />
     <link rel="stylesheet" href="css/controls.css" />
@@ -14,7 +14,7 @@
   <body>
     <header class="site-header">
       <div class="header-row">
-        <h1 class="site-title">Volumetric speed calculator</h1>
+        <h1 class="site-title">Volumetric flow calculator</h1>
         <svg class="header-icon" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" focusable="false">
           <circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="3" />
           <path d="M14 30a12 12 0 0 1 20 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
@@ -22,7 +22,7 @@
           <circle cx="24" cy="30" r="2.5" fill="currentColor" />
         </svg>
       </div>
-      <p class="site-tagline">Enter the geometry and speed you know. Read the missing value and the filament feed rate.</p>
+      <p class="site-tagline">Enter the geometry and speed you know. Read the missing value and the filament feed rate. Note that slicers often call volumetric flow "Max volumetric speed".</p>
     </header>
 
     <main class="layout">

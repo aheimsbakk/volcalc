@@ -1,6 +1,6 @@
 /**
  * End-to-end coverage for flow mode: blueprint acceptance criteria 1, 2, 4,
- * 7, and 10 (BLUEPRINT.md section 13).
+ * 7, 10, and 13 (BLUEPRINT.md section 13).
  */
 
 import assert from 'node:assert/strict';
@@ -97,6 +97,18 @@ test('criterion 7: feed rate equals active flow divided by filament area', async
   const area = Math.PI * (1.75 / 2) ** 2;
   assert.equal(await primaryText(page), '8.80');
   assert.equal(await feedRateText(page), (flow / area).toFixed(2));
+  await context.close();
+});
+
+test('criterion 13: the page intro notes the slicer name for volumetric flow', async () => {
+  const { context, page } = await openApp(browser, server.url);
+  const intro = (await page.locator('.site-tagline').textContent()).trim();
+  assert.equal(
+    intro,
+    'Enter the geometry and speed you know. Read the missing value and the ' +
+      'filament feed rate. Note that slicers often call volumetric flow ' +
+      '"Max volumetric speed".',
+  );
   await context.close();
 });
 
