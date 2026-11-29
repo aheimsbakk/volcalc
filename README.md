@@ -1,4 +1,4 @@
-# Volumetric Speed Calculator
+# Volumetric Flow Calculator
 
 One offline page that converts between three coupled fused-filament-fabrication
 quantities: volumetric flow, print speed, and filament feed rate.
@@ -10,6 +10,8 @@ quantities: volumetric flow, print speed, and filament feed rate.
 - Keeps print speed and target flow synced, so flipping modes keeps the
   numbers you just read.
 - Shows the filament feed rate for the active flow in both modes.
+- Says in the page intro that slicers often call volumetric flow
+  "Max volumetric speed".
 - Validates every entry as you type and names the field that needs a fix.
 - Works offline on phone and desktop browsers, keyboard first.
 

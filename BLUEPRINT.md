@@ -1,4 +1,4 @@
-# BLUEPRINT — Volumetric Speed Calculator
+# BLUEPRINT — Volumetric Flow Calculator
 
 Language-agnostic architecture specification. Physical files, tool choices, and
 command lines live in `CODEBASE.md`.
@@ -35,6 +35,9 @@ In scope:
 6. Full keyboard operation and screen-reader announcements.
 7. A footer credit: the author name, a link to the author's homepage, and a
    link to the source repository.
+8. A slicer vocabulary note in the header intro text, always visible:
+   slicers often label volumetric flow "Max volumetric speed", so the page
+   names it once in plain text.
 
 Out of scope:
 
@@ -352,3 +355,4 @@ computation at page load syncs the target flow to the computed 4.40 mm³/s.
 | 10  | Flow mode, print speed 77, switch to speed | Target flow reads 6.78, primary stays 77.0 mm/s, feed rate 2.82 mm/s                                                 |
 | 11  | Viewport 1024 px wide                      | Reference block sits under results in the right column; both right-hand boxes together match the controls box height |
 | 12  | Read the bottom of the page                | Author name shown; links point to https://sanntid.org and https://github.com/aheimsbakk/volcalc                      |
+| 13  | Read the page intro                        | The intro ends with: Note that slicers often call volumetric flow "Max volumetric speed".                            |

@@ -70,7 +70,7 @@ and pass on this machine.
     │   ├── fields.test.js           Catalogue defaults, steps, visibility
     │   └── state.test.js            Transitions, invariants, error mapping
     └── e2e/
-        ├── flow-mode.test.js        Blueprint criteria 1, 2, 4, 7, 10
+        ├── flow-mode.test.js        Blueprint criteria 1, 2, 4, 7, 10, 13
         ├── speed-mode.test.js       Blueprint criteria 3, 4, 7
         ├── validation.test.js       Blueprint criteria 5, 6
         ├── keyboard.test.js         Blueprint criterion 8
