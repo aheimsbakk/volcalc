@@ -1,5 +1,5 @@
 /* Parameter controls: the two-state mode selector and the six labelled fields
-   (BLUEPRINT.md 7.1). Colours come only from the tokens in app.css. The
+   (BLUEPRINT.md 7.1). Colours come only from the tokens in tokens.css. The
    catalogue in src/js/fields.js decides which fields a mode shows, and
    src/js/view.js toggles the hidden attribute; the display rules below stay
    scoped to :not([hidden]) so that toggle keeps winning over the author
@@ -87,14 +87,14 @@
   gap: 16px;
 }
 
+.field {
+  gap: 6px;
+}
+
 /* The author display rule must not apply while [hidden] is set, or the UA
    hidden default loses and hidden fields stay visible. */
 .field:not([hidden]) {
   display: grid;
-}
-
-.field {
-  gap: 6px;
 }
 
 .field-label {
@@ -133,17 +133,17 @@
   background-color: var(--error-wash);
 }
 
-/* The author display rule must not apply while [hidden] is set, or the UA
-   hidden default loses and stale error messages stay visible. */
-.field-error:not([hidden]) {
-  display: flex;
-}
-
 .field-error {
   align-items: center;
   gap: 6px;
   margin: 0;
   color: var(--error);
+}
+
+/* The author display rule must not apply while [hidden] is set, or the UA
+   hidden default loses and stale error messages stay visible. */
+.field-error:not([hidden]) {
+  display: flex;
 }
 
 .field-error-icon {

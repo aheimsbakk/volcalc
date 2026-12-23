@@ -4,7 +4,7 @@
 # that every file under src/, tests/, and scripts/ is named in CODEBASE.md,
 # and that root-level files the document promises are present.
 #
-# Usage: scripts/verify_codebase_sync.sh   (run from anywhere; exits 1 on drift)
+# Usage: scripts/verify-codebase-sync.sh   (run from anywhere; exits 1 on drift)
 set -u
 cd "$(dirname "$0")/.." || exit 1
 doc=CODEBASE.md

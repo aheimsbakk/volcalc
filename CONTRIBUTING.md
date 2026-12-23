@@ -31,8 +31,8 @@ opening `src/index.html` from the file system does not work.
 
 ## Test commands
 
-Run them from the repository root. Node 26's `--test` treats positional
-arguments as modules or glob patterns, so pass globs, not directories:
+Run them from the repository root. Node 26's `--test` takes glob patterns or
+directory paths, so either form works:
 
 ```sh
 node --test "tests/unit/*.test.js"   # pure logic, no browser
@@ -76,7 +76,7 @@ YYYY-MM-DD` section, that this section is the newest, and that it carries the
 scripts/validate-changelog.sh
 ```
 
-### scripts/verify_codebase_sync.sh
+### scripts/verify-codebase-sync.sh
 
 Validates that every path listed in `CODEBASE.md` exists, that the fenced
 directory tree matches the disk, and that no file under `src/`, `tests/`, or
@@ -84,7 +84,7 @@ directory tree matches the disk, and that no file under `src/`, `tests/`, or
 non-zero on any drift.
 
 ```sh
-scripts/verify_codebase_sync.sh
+scripts/verify-codebase-sync.sh
 ```
 
 ## Deploy

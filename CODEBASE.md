@@ -17,7 +17,7 @@ and pass on this machine.
 | Runtime dependencies | None, zero third-party files shipped                                                                     |
 | Package manager      | Not used at runtime. `package.json` exists only to declare module type and scripts, with no dependencies |
 | Local server         | `python3 -m http.server` (operator command, stdlib)                                                      |
-| Unit test runner     | `node --test` (Node 26 built-in; positional arguments must be glob patterns, not directories)            |
+| Unit test runner     | `node --test` (Node 26 built-in; takes glob patterns or directory paths)                                 |
 | End-to-end runner    | `node --test` driving the environment-installed Playwright library                                       |
 | Lint and format      | `biome check` (environment-installed, Biome 2.x schema)                                                  |
 | Browser              | Evergreen Chromium, Firefox, Safari. No pinned versions                                                  |
@@ -35,15 +35,15 @@ and pass on this machine.
 ├── VERSION                          Release version, one X.Y.Z string
 ├── package.json                     Module type and script shortcuts, no deps
 ├── biome.json                       Lint and format rules for src, tests, scripts
-├── todo.txt                         Active task list (todo.txt format)
-├── .gitignore                       Excludes tmp/, node_modules/, test output
+├── todo.txt                         Session task list, gitignored
+├── .gitignore                       Excludes tmp/, todo.txt, node_modules/
 ├── .github/
 │   └── workflows/
 │       └── deploy-pages.yml         Publishes src/ to GitHub Pages on push to main
 ├── scripts/
 │   ├── bump-version.sh              Raises VERSION by patch, minor, or major
 │   ├── validate-changelog.sh        Checks CHANGELOG.md against VERSION
-│   └── verify_codebase_sync.sh      Checks every path listed here exists
+│   └── verify-codebase-sync.sh      Checks every path listed here exists
 ├── docs/
 │   └── memory/
 │       ├── INDEX.md                 Lookup table for archived notes
@@ -51,8 +51,11 @@ and pass on this machine.
 ├── src/
 │   ├── index.html                   Document entry, page shell, panel order
 │   ├── css/
-│   │   ├── app.css                  Design tokens, page shell, readouts, layout
+│   │   ├── tokens.css               Colour tokens, the single source of truth
+│   │   ├── base.css                 Box model, typography, focus, sr-only
+│   │   ├── app.css                  Header, panel frame, layout, footer
 │   │   ├── controls.css             Mode selector and field styling
+│   │   ├── readouts.css             Primary value, feed rate, sticky strip
 │   │   └── decor.css                Watermarks, inner depth, motion
 │   └── js/
 │       ├── main.js                  Composition root: store + view wiring
@@ -82,10 +85,10 @@ and pass on this machine.
 
 | Blueprint component        | Physical file                                                       | Notes                                                            |
 | -------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Application shell          | `src/index.html`, `src/css/app.css`                                 | Layout and tokens only, no logic                                 |
+| Application shell          | `src/index.html`, `src/css/tokens.css`, `base.css`, `app.css`       | Tokens, base rules, layout, no logic                             |
 | Mode selector              | `src/index.html` markup, `src/css/controls.css`, `src/js/view.js`   | Radio pair semantics live in markup, state change in binder      |
 | Parameter controls         | `src/index.html` markup, `src/css/controls.css`, `src/js/fields.js` | Catalogue drives labels, units, steps, error slots               |
-| Result display             | `src/index.html` markup, `src/css/app.css`, `src/js/view.js`        | Heading, live region, primary value, mode label icon, foot rule  |
+| Result display             | `src/index.html` markup, `src/css/readouts.css`, `src/js/view.js`   | Heading, live region, primary value, mode label icon, foot rule  |
 | Formula reference          | `src/index.html` markup, `src/js/fields.js`                         | Two fixed text blocks, one per mode                              |
 | Footer credit              | `src/index.html` markup, `src/css/app.css`                          | Author line and two external links, no logic                     |
 | Decorative layer           | `src/css/decor.css`, inline SVG in `src/index.html`                 | Watermarks, inner depth, ticks, motion; carries no meaning       |
@@ -101,14 +104,14 @@ and pass on this machine.
 | ------------------------ | ------------------------------------------------------------------------------- |
 | Browser entry            | `src/index.html`                                                                |
 | Script entry             | `src/js/main.js`, loaded as a module from `index.html`                          |
-| Styles entry             | `src/css/app.css`, `controls.css`, `decor.css`, linked in that order            |
+| Styles entry             | `src/css/`: tokens, base, app, controls, readouts, decor, in that order         |
 | Manual run               | `python3 -m http.server -d src 8000`, open `http://localhost:8000/`             |
 | Unit tests               | `node --test "tests/unit/*.test.js"`                                            |
 | End-to-end tests         | `node --test "tests/e2e/*.test.js"`                                             |
 | All tests                | `node --test --test-reporter=spec "tests/unit/*.test.js" "tests/e2e/*.test.js"` |
 | Lint and format check    | `biome check src tests scripts`                                                 |
 | Format write             | `biome check --write src tests scripts`                                         |
-| Documentation sync check | `scripts/verify_codebase_sync.sh`                                               |
+| Documentation sync check | `scripts/verify-codebase-sync.sh`                                               |
 | Pages deploy             | `.github/workflows/deploy-pages.yml`, on push to `main` or manual dispatch      |
 | Version bump             | `scripts/bump-version.sh [patch \| minor \| major]`                             |
 | Changelog check          | `scripts/validate-changelog.sh`                                                 |
@@ -176,6 +179,8 @@ and pass on this machine.
    and leaves hidden fields or stale error slots visible. The two display
    rules in `controls.css` that could collide (`.field`, `.field-error`) are
    therefore scoped to `:not([hidden])` instead of using `!important`.
+   Each base rule sits above its scoped display rule so specificity only ever
+   ascends, which is also what Biome's `noDescendingSpecificity` check wants.
    Inactive flow-related fields hide their whole wrapper, so no disabled
    boxes or companion text appear. Caught by the test suites.
 10. **Seamless flips store raw values.** The flow-pair sync (blueprint 4.2)
@@ -183,12 +188,19 @@ and pass on this machine.
     the rounded display value; `view.js` formats the two synced inputs with
     `roundHalfUp` at their display precision. Round-tripping a mode flip is
     therefore exact in the store and clean on screen.
-11. **Three stylesheets, one concern each.** `app.css` holds the tokens, page
-    shell, and readouts; `controls.css` holds the mode selector and fields;
-    `decor.css` holds the ornamental layer. The split keeps every sheet well
-    under the 300-line review limit in `.opencode/RULES.md` 16, and it keeps the
-    decoration separable: deleting the `decor.css` link leaves a complete,
-    readable page (blueprint 10.10). Load order is shell, controls, decor.
+11. **Six stylesheets, one concern each.** `app.css` reached 323 lines, past the
+    hard limit in `.opencode/RULES.md` 16, so the shell was split by concern:
+    `tokens.css` holds every colour value in one place (blueprint 11.1),
+    `base.css` the box model, typography, focus ring, and the screen-reader-only
+    utility, `app.css` the header, panel frame, formula block, footer, and
+    responsive grid, `controls.css` the mode selector and fields, `readouts.css`
+    the two readouts and the sticky strip, and `decor.css` the ornamental layer.
+    Load order is tokens, base, app, controls, readouts, decor. Cascade order
+    survives the split because whole rule groups moved, their 720 px media-query
+    parts included: `.results-heading` keeps its `display: none` before the query
+    that re-shows it, and `decor.css` stays last so its watermarks and focus
+    outlines still win. Deleting the `decor.css` link still leaves a complete,
+    readable page (blueprint 10.10).
 12. **Watermarks are backgrounds, not elements.** Each panel gets one oversized
     outline drawing as an inline SVG data URI at 13 percent alpha or less,
     pushed into the corner with a negative background position so the panel edge
@@ -198,12 +210,12 @@ and pass on this machine.
     `forced-colors` removes the watermarks and inner shading.
 13. **Wide readout fills its own box.** From 720 px the two right-hand boxes
     share the column height 3 to 2 (`minmax(min-content, 3fr)` for the results
-    row and `minmax(min-content, 2fr)` for the reference row), the
+    row and `minmax(min-content, 2fr)` for the reference row in `app.css`), the
     heading sits at the top under the shared 24 px box padding, and the two
     readouts stay together as a group centred in the height below it.
     Two traps are handled there: `.result-block` carries `flex: 1 1 160px`,
     which is a width on the mobile strip but a height in the desktop column, so
-    the query resets it to `0 0 auto` and centres the pair with
+    the query in `readouts.css` resets it to `0 0 auto` and centres the pair with
     `margin-top: auto` and `margin-bottom: auto`; and the Results heading is
     `display: none` below 720 px to keep the sticky strip short, so the section
     carries `aria-label="Results"` instead of `aria-labelledby`.
@@ -223,9 +235,10 @@ All optional. Defaults suit this machine.
 
 1. Creating, renaming, or deleting any file requires updating this file and
    `CONTRIBUTING.md` in the same change.
-2. `scripts/verify_codebase_sync.sh` parses the paths in sections 2 and 4 and
+2. `scripts/verify-codebase-sync.sh` parses the paths in sections 2 and 4 and
    fails on any missing path or any source file absent from this document.
 3. Adding a field means one entry in `fields.js`, one markup block, one
    acceptance row in `BLUEPRINT.md` section 13, and unit plus end-to-end cases.
-4. `node_modules/`, test output, and screenshots stay out of version control
-   through `.gitignore`.
+4. `tmp/`, `todo.txt`, and `node_modules/` stay out of version control through
+   `.gitignore`. `todo.txt` is a session workflow file, so it appears in the
+   tree above but never in a commit.

@@ -1,0 +1,115 @@
+/* Result display: the solved value and the filament feed rate, plus the sticky
+   strip that keeps them in view below 720 px (BLUEPRINT.md 12.1, 12.8). The
+   box frame, padding, and grid placement come from app.css; the tick between
+   the two readouts comes from decor.css. Colours come only from tokens. */
+
+/* Mobile first: the strip is the first box in the column and sticks to the top
+   while the operator scrolls the controls. */
+.results-panel {
+  order: -1;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+}
+
+/* The sticky strip has no room for a heading, and the region already carries
+   the same name in its own label (BLUEPRINT.md 12.6). */
+.results-heading {
+  display: none;
+}
+
+.result-block {
+  flex: 1 1 160px;
+}
+
+.result-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.result-line {
+  margin: 4px 0 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+/* Fixed-width figures stop the digits from shifting while the operator types. */
+.result-value {
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The accent marks the value the page solves for. It is 40 px here, so it
+   clears the large-text contrast floor (BLUEPRINT.md 11.6). */
+.result-value--primary {
+  color: var(--accent);
+}
+
+.result-value--secondary {
+  font-size: 1.6rem;
+  color: var(--text-primary);
+}
+
+.result-unit {
+  color: var(--text-secondary);
+}
+
+.result-icon {
+  color: var(--accent);
+}
+
+/* The UA [hidden] rule does not reach SVG elements in browsers, so hide the
+   inactive mode icon explicitly. See CODEBASE.md 6.9 on hidden vs display. */
+.result-icon[hidden] {
+  display: none;
+}
+
+@media (min-width: 720px) {
+  /* The strip becomes the upper-right box, so it stops sticking and stacks its
+     readouts under the heading. */
+  .results-panel {
+    grid-area: results;
+    order: 0;
+    position: static;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .results-heading {
+    display: flex;
+    margin-bottom: 0;
+  }
+
+  /* The 160 px basis is a width on the mobile strip and a height in this
+     column, which is what left empty space under each value here. */
+  .result-block {
+    flex: 0 0 auto;
+  }
+
+  /* Auto margins centre the pair as one group in the free height under the
+     heading, so the solved value and the feed rate stay together. */
+  .result-block--primary {
+    margin-top: auto;
+  }
+
+  .result-block--feed {
+    margin-bottom: auto;
+  }
+
+  .result-value--primary {
+    font-size: 3rem;
+  }
+
+  .result-value--secondary {
+    font-size: 1.75rem;
+  }
+}

@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.5.2] - 2026-12-23
+
+- **why:** The updated repository rules name the sync check in kebab-case and cap any file at 300 lines, so the script, the stylesheet, and the docs now match them
+- **model:** kompis/qwen3.8-flash-next-unsloth-ud-q3_k_xl
+- **tags:** rules, naming, css, tooling, docs
+
+### Changed
+
+- `scripts/verify_codebase_sync.sh` became `scripts/verify-codebase-sync.sh`, the kebab-case name `AGENTS.md` asks for
+- `src/css/app.css` (323 lines) split by concern: `tokens.css` holds every colour value, `base.css` the box model, typography, focus ring, and `.visually-hidden`, `app.css` the header, panel frame, formula block, footer, and responsive grid, `readouts.css` the solved value, feed rate, and sticky strip. `src/index.html` loads tokens, base, app, controls, readouts, decor
+- `src/css/controls.css` writes each base rule before its `:not([hidden])` display rule, which clears both Biome `noDescendingSpecificity` warnings
+- `biome.json` pins schema 2.6.11 to match the installed CLI, so the config-mismatch notice is gone
+- `CODEBASE.md` and `CONTRIBUTING.md` corrected the stylesheet map, the `.gitignore` contents, and the claim that `node --test` rejects directory paths
+- `docs/memory` replaced the note that claimed `node --test` needs glob patterns; it now keeps only the `python3 -m http.server -u` warning
+
+### Fixed
+
+- `tests/helpers/server.mjs` discarded the teardown rejection of `once(child, 'exit')`. The outcome is now named on stderr when the server is still running or reports an error, so a leaked process stops being silent
+
 ## [0.5.1] - 2026-11-29
 
 - **why:** The name promised speed while the page solves flow first, and slicers label that value "Max volumetric speed", so the page now says so
