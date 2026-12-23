@@ -2,7 +2,8 @@
    wells, hover and selection colour changes, and the formula rules. Nothing
    here carries information (BLUEPRINT.md 10.10): deleting this file leaves
    every label, value, and error message readable. index.html loads it last so
-   its few overrides win over app.css and controls.css. */
+   its few overrides win over the five content sheets: tokens, base, app,
+   controls, and readouts. */
 
 /* Watermarks are inline SVG data URIs, so they add no files to register and no
    network requests. Negative offsets push each drawing into the panel corner so

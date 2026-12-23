@@ -1,57 +1,9 @@
-/* Page shell: design tokens, base typography, header, layout, cards, and
-   readouts. Token values are the single source of truth (BLUEPRINT.md
-   section 11). Light theme only. Parameter controls live in controls.css.
-   The decorative watermark, depth, and motion layer lives in decor.css,
-   which index.html loads last. */
-
-:root {
-  --page-bg: #ffffff;
-  --surface-panel: #fcf8f3;
-  --border: #e9e1d6;
-  --border-strong: #d3c7b8;
-  --text-primary: #111111;
-  --text-secondary: #57504a;
-  --accent: #a9431a;
-  --accent-wash: #f8ece4;
-  --error: #a01b11;
-  --error-wash: #fdf0ee;
-  --focus-ring: #111111;
-  --panel-highlight: #fffdfb;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html {
-  background: var(--page-bg);
-  color: var(--text-primary);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-size: 18px;
-  line-height: 1.4;
-}
-
-body {
-  margin: 0;
-  padding: 16px;
-}
-
-:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
-}
+/* Page shell: header, the panel frame and headings, the formula reference block,
+   the footer, and the responsive frame that places the boxes
+   (BLUEPRINT.md section 12). Token values live in tokens.css, document base
+   rules in base.css, parameter controls in controls.css, the readouts in
+   readouts.css, and the decorative layer in decor.css, which index.html loads
+   last. */
 
 /* Header */
 
@@ -84,8 +36,8 @@ body {
   color: var(--text-secondary);
 }
 
-/* Layout: one column with a sticky results strip below 720 px,
-   two columns from 720 px (BLUEPRINT.md section 12). */
+/* Layout: one column below 720 px, two columns from 720 px. The panel frame is
+   shared, so all three boxes start their heading on the same line. */
 
 .layout {
   display: flex;
@@ -102,16 +54,6 @@ body {
   padding: 16px;
 }
 
-.results-panel {
-  order: -1;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 32px;
-}
-
 .panel-heading {
   display: flex;
   align-items: center;
@@ -126,65 +68,6 @@ body {
 .panel-heading-icon {
   color: var(--accent);
   flex: none;
-}
-
-/* The sticky strip has no room for a heading, and the region already carries
-   the same name in its own label (BLUEPRINT.md 12.6). */
-.results-heading {
-  display: none;
-}
-
-/* Results */
-
-.result-block {
-  flex: 1 1 160px;
-}
-
-.result-label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-secondary);
-  font-weight: 600;
-}
-
-.result-line {
-  margin: 4px 0 0;
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-
-.result-value {
-  font-size: 2.25rem;
-  font-weight: 700;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
-/* The accent marks the value the page solves for. It is 40 px here, so it
-   clears the large-text contrast floor (BLUEPRINT.md 11.6). */
-.result-value--primary {
-  color: var(--accent);
-}
-
-.result-value--secondary {
-  font-size: 1.6rem;
-  color: var(--text-primary);
-}
-
-.result-unit {
-  color: var(--text-secondary);
-}
-
-.result-icon {
-  color: var(--accent);
-}
-
-/* The UA [hidden] rule does not reach SVG elements in browsers, so hide the
-   inactive mode icon explicitly. See CODEBASE.md 6.9 on hidden vs display. */
-.result-icon[hidden] {
-  display: none;
 }
 
 /* Formula reference */
@@ -262,45 +145,6 @@ body {
 
   .controls-panel {
     grid-area: controls;
-  }
-
-  /* Box padding comes from the shared .panel rule above, so this box starts its
-     heading on the same line as the other two. */
-  .results-panel {
-    grid-area: results;
-    order: 0;
-    position: static;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .results-heading {
-    display: flex;
-    margin-bottom: 0;
-  }
-
-  /* The 160 px basis is a width on the mobile strip and a height in this
-     column, which is what left empty space under each value here. */
-  .result-block {
-    flex: 0 0 auto;
-  }
-
-  /* Auto margins centre the pair as one group in the free height under the
-     heading, so the solved value and the feed rate stay together. */
-  .result-block--primary {
-    margin-top: auto;
-  }
-
-  .result-block--feed {
-    margin-bottom: auto;
-  }
-
-  .result-value--primary {
-    font-size: 3rem;
-  }
-
-  .result-value--secondary {
-    font-size: 1.75rem;
   }
 
   .reference-panel {

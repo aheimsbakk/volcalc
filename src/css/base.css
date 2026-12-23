@@ -1,0 +1,41 @@
+/* Document foundation: box model, base typography, the focus ring, and the
+   screen-reader-only utility (BLUEPRINT.md 10.1, 10.4, 10.6). Nothing here
+   knows about panels or controls. */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--page-bg);
+  color: var(--text-primary);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+body {
+  margin: 0;
+  padding: 16px;
+}
+
+/* One focus style for every interactive element, drawn with an offset so the
+   ring stays legible against a field border at the 3:1 floor. */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Holds text for assistive technology only, so a live region or a label adds no
+   visible box to the layout. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

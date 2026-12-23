@@ -1,0 +1,19 @@
+/* Design tokens: the single source of truth for every colour on the page
+   (BLUEPRINT.md section 11). Light theme only. No selector in any other sheet
+   may carry a colour literal; sheets load in this order: tokens, base, app,
+   controls, readouts, decor. */
+
+:root {
+  --page-bg: #ffffff;
+  --surface-panel: #fcf8f3;
+  --border: #e9e1d6;
+  --border-strong: #d3c7b8;
+  --text-primary: #111111;
+  --text-secondary: #57504a;
+  --accent: #a9431a;
+  --accent-wash: #f8ece4;
+  --error: #a01b11;
+  --error-wash: #fdf0ee;
+  --focus-ring: #111111;
+  --panel-highlight: #fffdfb;
+}
