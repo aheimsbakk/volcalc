@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 const SRC_DIR = path.resolve(fileURLToPath(import.meta.url), '..', '..', '..', 'src');
 const START_TIMEOUT_MS = 10_000;
+const EXIT_GRACE_MS = 2_000;
 
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -98,7 +99,17 @@ export async function startServer() {
     }
     child.kill('SIGTERM');
     // Never hang teardown: race the exit event against a short grace period.
-    await Promise.race([once(child, 'exit').catch(() => {}), delay(2_000)]);
+    // `once()` rejects when the child reports 'error' instead of exiting, and a
+    // nameless swallow there would hide a python process left behind with its
+    // port still bound, so both outcomes are named on stderr.
+    const exited = once(child, 'exit').then(
+      () => 'exited',
+      (error) => `reported an error: ${error.message}`,
+    );
+    const outcome = await Promise.race([exited, delay(EXIT_GRACE_MS).then(() => 'still running')]);
+    if (outcome !== 'exited') {
+      process.stderr.write(`Test server pid ${child.pid} ${outcome} after SIGTERM.\n`);
+    }
   };
 
   let port;
