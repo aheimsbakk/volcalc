@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.5.3] - 2026-12-23
+
+- **why:** The agent framework files were updated in place, so the repository records them and the build follows the rules they now state
+- **model:** kompis/qwen3.8-flash-next-unsloth-ud-q3_k_xl
+- **tags:** agent-rules, naming, references, docs
+
+### Added
+
+- `.opencode/RULES.md` rule 29 Self-Contained References: committed text states its intent in plain language, and a citation to a durable record may add to that statement but never take its place
+- Rule 19 now also greps changed files for task-local shorthand markers; rule 20 now also greps the repository for a planning artifact's marker vocabulary before deleting it
+
+### Changed
+
+- `.opencode/RULES.md` resolves conflicts by whole section now: Security, then Workflow & Scoping (I), then Architecture, Development, Documentation
+- `AGENTS.md` runs `scripts/verify-codebase-sync.sh` for the sync check, the path the renamed script now provides, and its headings lost the blank lines
+- `.opencode/agents/vibe.md` tells the agent to use clear language and names the renamed sync script in the post-implementation phase
+
 ## [0.5.2] - 2026-12-23
 
 - **why:** The updated repository rules name the sync check in kebab-case and cap any file at 300 lines, so the script, the stylesheet, and the docs now match them
